@@ -2,9 +2,10 @@ const CACHE_NAME = 'vent-tool-v1';
 const ASSETS = [
   './',
   './index.html',
-  './tools/vent_fan_cleaner_DEMO.html',
+  './AutoDetail-quote-estimator_20261221_v1.2-DEMO.html',
   './manifest.json'
 ];
+
 
 // Cache files on install
 self.addEventListener('install', (event) => {
