@@ -1,9 +1,10 @@
-const CACHE_NAME = 'vent-tool-v1';
+onst CACHE_NAME = 'diesel-tool-v2';
 const ASSETS = [
   './',
   './index.html',
-  './tools/vent_fan_cleaner_DEMO.html',
-  './manifest.json'
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 // Cache files on install
