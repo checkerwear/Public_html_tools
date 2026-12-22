@@ -1,6 +1,6 @@
 {
-  "name": "Vent & Fan Cleaner Tool",
-  "short_name": "Vent Tool",
+  "name": "Auto Detail Quote Estimator",
+  "short_name": "Auto Detail",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f4f6f8",
@@ -18,3 +18,4 @@
     }
   ]
 }
+
