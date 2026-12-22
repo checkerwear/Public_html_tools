@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vent-tool-v1';
+const CACHE_NAME = 'auto-detail-v2';
 const ASSETS = [
   './',
   './index.html',
