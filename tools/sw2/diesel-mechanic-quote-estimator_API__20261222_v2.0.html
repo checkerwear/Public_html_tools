@@ -319,8 +319,8 @@ function rp(){$('#photos').innerHTML=S.photos.length?`<div class="pg2">`+S.photo
  $$('[data-px]').forEach(b=>b.onclick=()=>{S.photos.splice(S.photos.indexOf(P(b.dataset.px)),1);rp();update()})}
 function dlIcs(){if(!S.remOn){$('#rmsg').textContent='Turn on the next-service reminder first.';return}
  const d=due(),p=n=>String(n).padStart(2,'0'),ds=x=>x.getFullYear()+p(x.getMonth()+1)+p(x.getDate()),e=new Date(d.getTime()+864e5),esc=t=>String(t).replace(/\\/g,'\\\\').replace(/[,;]/g,'\\$&').replace(/\n/g,'\\n'),off=S.lead*24-9;
- const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Vent Estimator//EN','BEGIN:VEVENT','UID:'+Date.now()+'@vent-estimator','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d{3}/g,''),'DTSTART;VALUE=DATE:'+ds(d),'DTEND;VALUE=DATE:'+ds(e),
- 'SUMMARY:'+esc((S.demo?'[DEMO] ':'')+'Next vent/fan service: '+(S.cust.name||'customer')),'DESCRIPTION:'+esc('Services: '+(S.items.filter(x=>x.q>0).map(x=>x.n).join(', ')||'n/a')+'\nContact: '+S.cust.contact+(S.remNote?'\nNote: '+S.remNote:'')+'\n'+S.txt.co+' '+S.txt.phone),'LOCATION:'+esc(S.cust.addr),
+ const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//diesel-mechanic-quote-estimator//EN','BEGIN:VEVENT','UID:'+Date.now()+'@diesel-mechanic-quote-estimator','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d{3}/g,''),'DTSTART;VALUE=DATE:'+ds(d),'DTEND;VALUE=DATE:'+ds(e),
+ 'SUMMARY:'+esc((S.demo?'[DEMO] ':'')+'Next service: '+(S.cust.name||'customer')),'DESCRIPTION:'+esc('Services: '+(S.items.filter(x=>x.q>0).map(x=>x.n).join(', ')||'n/a')+'\nContact: '+S.cust.contact+(S.remNote?'\nNote: '+S.remNote:'')+'\n'+S.txt.co+' '+S.txt.phone),'LOCATION:'+esc(S.cust.addr),
  'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Service reminder','TRIGGER:'+(off>0?'-PT'+off+'H':'PT'+(-off)+'H'),'END:VALARM','END:VEVENT','END:VCALENDAR'];
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.join('\r\n')],{type:'text/calendar'}));a.download='next-service-'+(S.cust.name.trim().replace(/\W+/g,'-')||'customer')+'.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);$('#rmsg').textContent='Calendar file created. Open it to add the reminder.'}
 function laborRows(){const R=rate();return S.items.filter(x=>x.q>0).map(x=>{const h=x.q*x.v*S.cond;return{n:x.n,q:x.q,h,u:x.v*S.cond*R,t:h*R}})}
@@ -373,7 +373,7 @@ function dictate(){const R=window.SpeechRecognition||window.webkitSpeechRecognit
 async function saveHtml(demo){if(S.demo)return;const was=document.body.classList.contains('edit');
  const cl=document.documentElement.cloneNode(true);cl.querySelector('#app').innerHTML='';cl.querySelector('body').className='';
  cl.querySelector('#st').textContent=JSON.stringify(demo?Object.assign({},S,{demo:true}):S).replace(/</g,'\\u003c');
- const html='<!DOCTYPE html>\n'+cl.outerHTML,name='vent-quote-'+(demo?'DEMO-':'')+(S.cust.name.trim().replace(/\W+/g,'-')||'template')+'.html';
+ const html='<!DOCTYPE html>\n'+cl.outerHTML,name='service-quote-'+(demo?'DEMO-':'')+(S.cust.name.trim().replace(/\W+/g,'-')||'template')+'.html';
  try{if(window.showSaveFilePicker){const h=await showSaveFilePicker({suggestedName:name,types:[{description:'HTML',accept:{'text/html':['.html']}}]});const w=await h.createWritable();await w.write(html);await w.close();return}}catch(e){if(e.name=='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 function toJpg(src){return new Promise(r=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0);
