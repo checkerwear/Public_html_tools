@@ -209,10 +209,10 @@ const wh=(x,y,r,cy)=>`<circle cx="${x}" cy="${cy}" r="${r}" fill="#111827"/><cir
 const VP=["M20 98L20 84Q22 78 40 76L90 72L120 48Q124 44 132 44L210 44Q220 44 226 50L252 72L296 76Q318 80 320 90L320 98Z","M14 98L14 60L150 60L150 42L172 26Q176 24 182 24L226 24Q232 24 236 30L252 58L300 64Q322 68 324 82L324 98Z","M14 100L14 16Q14 12 20 12L236 12L236 46L262 46L302 66Q324 70 326 86L326 100Z","M4 98L4 30L228 30L228 98ZM238 98L238 52L256 52L268 24L298 24L312 52L328 58L328 98Z"],VW=[[[78,262],17,98],[[80,270],19,100],[[80,272],19,104],[[40,76,260,300],13,102]];
 document.body.classList.toggle('demo',!!S.demo);
 $('#app').innerHTML=`
-<!-- Field User Manual Link Card -->
+<!-- MMZ: Field User Manual Link Card -->
 <a href="diesel-mechanic-quote-estimator_Field-Manual_20261222_v1.2.pdf" target="_blank" rel="noopener" class="link-card">
-  <div class="link-title">📖 Mobile Mechanic (Diesel)</div>
-  <div class="link-desc">Setup &amp; Field User Manual (PDF)</div>
+  <div class="link-title">📖 Mobile Mechanic (Diesel) User Manual (PDF)</div>
+<!--  <div class="link-desc">Setup &amp; Field User Manual (PDF)</div>
 </a>
 ${S.demo?'<div class="card" style="background:#fef3c7;border-color:#f59e0b;font-weight:700;text-align:center">DEMO COPY · every export is watermarked</div>':''}<div class="card hdr"><label class="logo" id="logo">Tap to add logo</label>
 <div><div class="co">${ed('txt.co')}</div><div class="sub">${ed('txt.phone')}</div><div class="sub">${ed('txt.tag')}</div></div><div class="tierbox" id="tierbox"></div></div>
