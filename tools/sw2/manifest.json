@@ -1,7 +1,8 @@
 {
   "name": "Vent & Fan Cleaner Tool",
   "short_name": "Vent Tool",
-  "start_url": "./index.html",
+  "start_url": "./diesel-mechanic-quote-estimator_API__20261222_v2.0.html",
+  "scope": "./"
   "display": "standalone",
   "background_color": "#f4f6f8",
   "theme_color": "#2563eb",
