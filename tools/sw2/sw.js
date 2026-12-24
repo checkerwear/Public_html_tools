@@ -15,8 +15,21 @@ self.addEventListener('install', (event) => {
 });
 
 // Serve from cache when offline
+// mmz self.addEventListener('fetch', (event) => {
+// mmz   event.respondWith(
+// mmz    caches.match(event.request).then((response) => response || fetch(event.request))
+// mmz  );
+// mmz });
+// mmz
 self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request).then((response) => response || fetch(event.request))
+    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
+      return cached || fetch(event.request).catch(() => {
+        if (event.request.mode === 'navigate') {
+          return caches.match('./diesel-mechanic-quote-estimator_API__20261222_v2.0.html');
+        }
+      });
+    })
   );
 });
