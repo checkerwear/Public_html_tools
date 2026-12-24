@@ -232,11 +232,6 @@ ${[1,2,3].map(k=>`<line x1="${85*k}" y1="6" x2="${85*k}" y2="112" stroke="#11182
 <text x="2" y="136" font-size="11" fill="#6b7280">0</text><text x="338" y="136" text-anchor="end" font-size="11" fill="#6b7280">Full</text></svg>
 <div class="tl"><span id="vol"></span><label class="meta">Crew day <input type="number" data-p="cap" data-num style="width:80px;min-height:36px;display:inline-block"> hrs</label></div></div>
 <div class="bar"><button id="edit" class="dk">✏️ Edit Prices & Text</button></div>
-<!-- Field User Manual Link Card -->
-<a href="diesel-mechanic-quote-estimator_Field-Manual_20261222_v1.2.pdf" target="_blank" rel="noopener" class="link-card">
-  <div class="link-title">📖 Mobile Mechanic (Diesel)</div>
-  <div class="link-desc">Setup &amp; Field User Manual (PDF)</div>
-</a>
 <div class="card"><h2>${ed('txt.hSet')}</h2>
 <label class="f">Vehicle class (sets labor rate and the picture)</label>${sel('vc',VT.map((t,i)=>[i,t]))}
 <div class="rt" style="grid-template-columns:repeat(4,1fr);margin-top:8px"><span class="h">Car/SUV $/hr</span><span class="h">Pickup $/hr</span><span class="h">Medium $/hr</span><span class="h">Class 8 $/hr</span>
