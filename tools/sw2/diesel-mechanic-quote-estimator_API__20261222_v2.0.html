@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile Diesel Repair Estimator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Diesel Quote">
+<meta name="theme-color" content="#111827">
+<style>
+:root{--ink:#111827;--mut:#6b7280;--line:#d9dde3;--bg:#f3f4f6;--card:#fff;--ac:#0f766e;--warn:#d97706;--bad:#dc2626}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app{max-width:760px;margin:0 auto;padding:10px 12px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
+.hdr{display:flex;gap:12px;align-items:center}
+.logo{width:64px;height:64px;border:2px dashed var(--line);border-radius:12px;display:grid;place-items:center;font-size:11px;color:var(--mut);text-align:center;cursor:pointer;overflow:hidden;flex:none}
+.logo img{width:100%;height:100%;object-fit:contain}
+.co{font-size:21px;font-weight:800}.sub{color:var(--mut);font-size:14px}
+.fuel{background:#111827;color:#fff;border-radius:14px;padding:12px;margin:10px 0}
+.fuel .bench{font-size:12px;opacity:.8;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+label.f{display:block;font-size:11px;color:var(--mut);font-weight:600}
+.fuel label.f{color:#cbd5e1}
+input,textarea,button{font:inherit}
+input[type=text],input[type=number],input[type=tel],textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink)}
+textarea{min-height:90px}
+.frow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:14px}
+.sw{display:flex;align-items:center;gap:8px;min-height:44px}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--ac);flex:none}
+button{min-height:44px;min-width:44px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:0 14px;font-weight:600;color:var(--ink);cursor:pointer}
+button.pri{background:var(--pri,var(--ac));color:#fff;border-color:var(--pri,var(--ac))}
+button.dk{background:var(--dk,#111827);color:#fff;border-color:var(--dk,#111827)}
+.bar{display:flex;gap:8px;flex-wrap:wrap}.bar button{flex:1}
+.truck{width:100%;height:auto}
+#fill{transition:transform .5s ease,fill .4s;transform-box:fill-box;transform-origin:left center}
+.badge{display:inline-block;padding:4px 12px;border-radius:99px;color:#fff;font-weight:700;font-size:14px;transition:background .4s}
+.tl{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.row{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.nm{flex:1;font-weight:600;min-width:0}
+.meta{font-size:13px;color:var(--mut)}
+.q{display:flex;align-items:center;gap:4px}
+.q button{width:44px;font-size:22px;padding:0}
+.q b{min-width:26px;text-align:center}
+.del{display:none;color:var(--bad);width:44px}
+body.edit .del{display:inline-block}
+body.edit .ed{outline:1.5px dashed var(--ac);background:#ecfdf5;border-radius:4px;padding:0 3px;min-width:14px;display:inline-block}
+.add{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:6px;margin-top:8px}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:8px}
+.ph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph button{position:absolute;top:2px;right:2px;min-height:32px;min-width:32px;padding:0;border-radius:99px;background:rgba(0,0,0,.7);color:#fff;border:0}
+.fee{display:grid;grid-template-columns:auto 1fr 96px;gap:8px;align-items:center;padding:4px 0}
+.tot div{display:flex;justify-content:space-between;padding:4px 0}
+details{background:#fff;border:1px solid var(--line);border-radius:14px;margin:8px 0}
+summary{min-height:48px;padding:12px 14px;font-weight:700;cursor:pointer}
+details>div{padding:0 14px 14px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+#inv{display:none}
+@media print{
+ @page{margin:12mm}
+ body{background:#fff;font-size:11px}
+ #app>*:not(#inv){display:none!important}
+ #inv{display:block}
+ #inv .ih{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:6px}
+ #inv img.lg{max-height:60px;max-width:140px}
+ #inv table td,#inv table th{padding:3px 4px}
+ #inv .r{text-align:right}
+ #inv .pg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}
+ #inv .pg img{width:100%;height:80px;object-fit:cover}
+}
+select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff;color:var(--ink);font:inherit}
+.er{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.er span{overflow-wrap:anywhere}.er b{font-weight:700;white-space:nowrap}
+.er.sm{padding:5px 0 5px 14px;font-size:13px;color:var(--mut);border-bottom:0}.er.sm span:last-child{white-space:nowrap;color:var(--ink)}
+button.tg{width:100%;min-height:44px;border-radius:0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+button.tg small{color:var(--ac);font-weight:600;margin-left:6px;white-space:nowrap}
+.gt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:baseline;font-size:28px;font-weight:800;padding:14px 0 2px;font-variant-numeric:tabular-nums}
+.eff{font-size:13px;color:var(--mut);padding-top:2px}.eff.low{color:var(--bad);font-weight:600}
+.rt{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr 1fr;gap:6px;align-items:center;margin-top:6px}.rt .h{font-size:11px;color:var(--mut);font-weight:600}
+.pg2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pc{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}.pc img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.pc .b{padding:6px;font-size:12px;color:var(--mut);line-height:1.35}.pc input,.pc select{min-height:36px;font-size:14px;padding:4px 8px;margin-bottom:4px;width:100%;border:1px solid var(--line);border-radius:8px;background:#fff}
+.pc .b a{color:var(--ac)}.pc .x{width:100%;min-height:36px;color:var(--bad)}
+.tm{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;text-align:center;padding:6px 0}
+.tb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tb button{padding:0 6px}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.li.tk{grid-template-columns:auto minmax(0,1fr) auto}.li button{min-height:36px}
+canvas#sig{width:100%;height:auto;aspect-ratio:3/1;border:1px solid var(--line);border-radius:10px;background:#fff;touch-action:none}
+body.demo::after{content:"";position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;pointer-events:none;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='220'><text x='20' y='130' font-family='Arial' font-size='38' font-weight='700' fill='%23000' fill-opacity='.11' transform='rotate(-30 150 110)'>DEMO COPY</text></svg>")}
+button:disabled{opacity:.4;cursor:not-allowed}input[readonly].edonly{background:#f3f4f6;color:#6b7280}
+.thm{display:none}body.edit .thm{display:block}.sws{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.sws button{width:44px;height:44px;min-width:44px;border-radius:50%;padding:0;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}.sws button.on{box-shadow:0 0 0 3px #111827}
+.sws input[type=color]{width:44px;height:44px;padding:0;border:0;background:none}
+body.demo::after{content:"";position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;pointer-events:none;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='220'><text x='20' y='130' font-family='Arial' font-size='38' font-weight='700' fill='%23000' fill-opacity='.11' transform='rotate(-30 150 110)'>DEMO COPY</text></svg>")}
+.hdr{flex-wrap:wrap}.tierbox{flex:1 0 100%;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px}
+.pill{display:inline-block;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700}.pill.demo{background:#fef3c7;color:#92400e}.pill.proon{background:#d1fae5;color:#065f46}
+button.sm{min-height:44px;padding:0 14px;font-size:14px}button.lnk{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:13px;font-weight:500;padding:0 8px}
+.locked{position:relative;opacity:.65}.locked::after{content:"\1F512 PRO";position:absolute;top:-8px;right:-4px;background:#f59e0b;color:#111827;font-size:10px;font-weight:800;padding:2px 6px;border-radius:99px;line-height:1.2;pointer-events:none}
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;z-index:10000;background:rgba(17,24,39,.6);display:flex;align-items:flex-end;justify-content:center}.modal[hidden]{display:none}
+.sheet{background:#fff;color:var(--ink);width:100%;max-width:520px;max-height:92vh;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));position:relative}
+@media(min-width:600px){.modal{align-items:center}.sheet{border-radius:18px}}
+.sheet h3{margin:0 0 4px;font-size:20px}.sheet .x{position:absolute;top:8px;right:8px;border:0;background:none;font-size:24px;min-width:44px}
+.cmp{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center}.cmp td:first-child,.cmp th:first-child{text-align:left}.cmp th.p{color:#065f46}
+a.btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;text-decoration:none;font-weight:700;background:var(--pri,var(--ac));color:#fff;margin:8px 0}
+.lic{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:6px}#tmMsg{font-size:13px;min-height:18px;margin-top:6px;color:var(--bad)}#tmMsg.ok{color:#065f46;font-weight:600}body.noscroll{overflow:hidden}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="modal" id="tierModal" role="dialog" aria-modal="true" aria-labelledby="tmTitle" hidden>
+ <div class="sheet">
+  <button class="x" id="tmClose" aria-label="Close">×</button>
+  <h3 id="tmTitle">Upgrade to Pro</h3>
+  <div class="meta" id="tmFeat"></div>
+  <table class="cmp"><tr><th></th><th>Tier 1<br>Free Demo</th><th class="p">Tier 2<br>Pro</th></tr>
+   <tr><td>Labor &amp; parts pricing, multipliers</td><td>✓</td><td>✓</td></tr>
+   <tr><td>On-screen quote preview</td><td>✓</td><td>✓</td></tr>
+   <tr><td>Itemized PDF export</td><td>✕</td><td>✓</td></tr>
+   <tr><td>CSV export</td><td>✕</td><td>✓</td></tr>
+   <tr><td>Save as HTML / templates</td><td>✕</td><td>✓</td></tr>
+   <tr><td>Photo uploads (before / after)</td><td>✕</td><td>✓</td></tr>
+   <tr><td>Voice dictation</td><td>✕</td><td>✓</td></tr>
+   <tr><td>Calendar, text &amp; copy reminders</td><td>✕</td><td>✓</td></tr></table>
+  <!-- Gumroad product page link (change it here if your product URL ever changes) -->
+  <a class="btn" id="tmBuy" href="https://checkerwear.gumroad.com/l/ymjjok" target="_blank" rel="noopener">Purchase Pro License</a>
+  <label class="f" for="tmKey">Already have a license key?</label>
+  <div class="lic"><input type="text" id="tmKey" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="pri" id="tmGo">Activate</button></div>
+  <div id="tmMsg" role="status"></div>
+ </div>
+</div>
+<script type="application/json" id="st"></script>
+<script>
+/* =====================================================================
+   LICENSE CONFIGURATION  (edit this block)
+   Tier 1 = Free Demo (default)   |   Tier 2 = Paid Pro
+   Everything here ships inside the page, so client-side keys are a
+   deterrent, not real security. For real sales, verify keys with your
+   payment provider (see the TODO inside verifyLicenseKey()).
+   ===================================================================== */
+const LICENSE_CONFIG={
+  // localStorage key that remembers the unlocked tier across reloads / offline use
+  storageKey:'diesel_estimator_tier',
+  // Offline test keys. Keep this EMPTY for real sales: anything listed here is visible
+  // to everyone who views the page source. Real keys are checked with Gumroad (see GUMROAD below).
+  validKeys:[],
+  // Features that are locked in Tier 1. Delete an id to make that feature free.
+  // ids: voice, photos, calendar, text, copy, pdf, csv, saveHtml, saveDemo
+  lockedFeatures:['voice','photos','calendar','text','copy','pdf','csv','saveHtml','saveDemo']
+};
+/* ---- GUMROAD LICENSE VERIFICATION ----
+   productId is NOT a secret (Gumroad's verify call needs it). NEVER put your Gumroad access token here.
+   maxActivations : how many times one key may be activated (Gumroad counts activations per key, not per device).
+   recheckDays    : how often an unlocked phone re-checks that the purchase was not refunded or disputed.
+   graceDays      : how long Pro keeps working if the phone cannot reach Gumroad (no signal). */
+const GUMROAD={
+  productId:'K60U55W9mkSow2K60hkR3g==',
+  apiUrl:'https://api.gumroad.com/v2/licenses/verify',
+  maxActivations:5,
+  recheckDays:7,
+  graceDays:30
+};
+// The "Purchase Pro License" link lives in the modal markup near the top of <body> (search for TODO).
+const TG={b:'BEFORE',a:'AFTER',o:'OTHER'};
+const IV=[[7,'1 week (7 days)'],[14,'2 weeks (14 days)'],[30,'1 month (30 days)'],[60,'2 months (60 days)'],[90,'3 months (quarterly)'],[180,'6 months'],[365,'1 year'],[730,'2 years'],[1095,'3 years']];
+const VT=["Passenger car / SUV diesel","Pickup (2500–5500)","Medium-duty / box truck","Class 8 semi tractor"];
+const D={txt:{co:"Your Mobile Diesel Service",phone:"(555) 123-4567",tag:"Mobile diesel repair · cars, trucks & semis",hCust:"Customer & Vehicle",hFees:"Fees & Adjustments",hTruck:"Crew Day Load",hRem:"Next Service & Survey",hSign:"Customer Authorization",hParts:"Parts",hSet:"Rates & Conditions"},
+logo:"",cap:8,gas:7.10,miles:25,mpg:12,fuelOn:true,vc:0,rates:[110,135,150,175],cond:1,target:150,markup:30,dep:0,warranty:"12 months / 12,000 miles on labor; parts per manufacturer warranty",valid:14,
+svc:"",remOn:true,intv:7,lead:1,survey:"",surveyLabel:"Take our quick survey",remNote:"",remNoteMsg:true,demo:false,pri:"",dk:"",
+cats:["Diagnostics & Inspection","Maintenance (PM)","Engine, Fuel & Emissions","Brakes, Air, Electrical & Cooling"],
+items:[
+{c:0,n:"Computer Diagnostics (scan tool / ECM)",v:1,q:1},{c:0,n:"No-Start / Hard-Start Diagnosis",v:1.5,q:0},{c:0,n:"Pre-Trip / DOT Annual Inspection",v:1.5,q:0},{c:0,n:"Smoke / Boost Leak Test",v:1,q:0},{c:0,n:"Fuel Pressure / Injection Test",v:1.5,q:0},
+{c:1,n:"Oil & Filter Service, Passenger / Light Duty",v:.75,q:0},{c:1,n:"Oil & Filter Service, Heavy Duty (Class 6–8)",v:1.5,q:0},{c:1,n:"Fuel Filter Change + Prime",v:1,q:0},{c:1,n:"Air Filter Replacement",v:.4,q:0},{c:1,n:"Coolant Flush & Refill",v:1.5,q:0},{c:1,n:"DEF Filter / System Service",v:1,q:0},{c:1,n:"Grease / Chassis Lube",v:.75,q:0},
+{c:2,n:"DPF Cleaning / Forced Regen",v:1.5,q:0},{c:2,n:"EGR Valve / Cooler Service",v:3,q:0},{c:2,n:"DEF Doser / Heater / NOx Sensor",v:2,q:0},{c:2,n:"Injector Replacement (each)",v:1.5,q:0},{c:2,n:"Turbocharger Replacement",v:4,q:0},{c:2,n:"Glow Plug Replacement (set)",v:2,q:0},{c:2,n:"Starter / Alternator Replacement",v:1.5,q:0},
+{c:3,n:"Air Line / Fitting Repair",v:1,q:0},{c:3,n:"Brake Inspection & Adjust",v:1.5,q:0},{c:3,n:"Brake Shoes / Pads (per axle)",v:2.5,q:0},{c:3,n:"Air Dryer Cartridge",v:1,q:0},{c:3,n:"Tire Change / Roadside Flat (each)",v:1,q:0},{c:3,n:"Battery Test / Replace",v:.5,q:0},{c:3,n:"Belt / Tensioner Replacement",v:1,q:0},{c:3,n:"Water Pump / Hose Replacement",v:3,q:0},{c:3,n:"Wiring / Lighting Repair",v:1,q:0}],
+parts:[],
+fees:[{k:"fuel",l:"Travel / Fuel Recovery",on:true,r:0,t:"auto"},{k:"call",l:"Service Call / Dispatch Fee",on:true,r:150,t:"$"},{k:"mi",l:"Mileage Charge ($ per mile)",on:false,r:2,t:"mi"},
+{k:"ah",l:"After-Hours / Weekend / Holiday Surcharge",on:false,r:25,t:"up"},{k:"rem",l:"Remote / Roadside / Yard Access Surcharge",on:false,r:75,t:"$"},
+{k:"sup",l:"Shop Supplies / Consumables",on:true,r:5,t:"sup"},{k:"env",l:"Environmental / Disposal Fee (oil, coolant, filters)",on:true,r:20,t:"$"},{k:"core",l:"Core Deposits (refundable on return)",on:true,r:0,t:"core"},
+{k:"dcr",l:"Diagnostic Fee Credit (if repair approved)",on:false,r:-100,t:"$"},{k:"min",l:"Minimum Service Charge",on:true,r:175,t:"min"},{k:"promo",l:"Fleet / Repeat Customer Discount",on:false,r:5,t:"%"},{k:"taxp",l:"Sales Tax on Parts",on:false,r:0,t:"taxp"}],
+cust:{name:"",contact:"",addr:"",notes:""},veh:{ymm:"",vin:"",unit:"",odo:"",eng:""},job:{complaint:"",codes:"",diag:"",loc:null},auth:false,sig:null,sigT:0,sigName:"",photos:[],upd:0};
+let S,bdOpen=false,pend='b',lastPos=null;
+try{const t=document.getElementById('st').textContent.trim();S=t?JSON.parse(t):D}catch(e){S=D}
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const m=n=>(n<0?'-':'')+'$'+Math.abs(n).toFixed(2),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const get=p=>p.split('.').reduce((o,k)=>o[k],S),set=(p,v)=>{const a=p.split('.'),l=a.pop();a.reduce((o,k)=>o[k],S)[l]=v};
+const ed=(p,x='')=>`<span class="ed" data-p="${p}" ${x}></span>`;
+const fmt=t=>t?new Date(t).toLocaleString([],{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).replace(/[\u202f\u00a0]/g,' '):'';
+const rate=()=>+S.rates[S.vc]||0;
+const today=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+if(!S.svc)S.svc=today();
+const due=()=>{const d=new Date((S.svc||today())+'T12:00:00');d.setDate(d.getDate()+(+S.intv||0));return d};
+const dueTxt=()=>due().toLocaleDateString([],{weekday:'short',year:'numeric',month:'short',day:'numeric'});
+const intvLabel=()=>(IV.find(x=>x[0]==S.intv)||[0,S.intv+' days'])[1];
+const first=()=>(S.cust.name.trim().split(/\s+/)[0]||'there');
+const msg=()=>(S.demo?'[DEMO] ':'')+`Hi ${first()}, thank you for choosing ${S.txt.co}! `+(S.remOn?`Your next recommended service is due ${dueTxt()}. Call ${S.txt.phone} to schedule. `:'')+(S.remOn&&S.remNote&&S.remNoteMsg!==false?`Note: ${S.remNote} `:'')+(S.survey?`We'd love your feedback: ${S.survey}`:'');
+
+function build(){
+const sel=(k,o)=>`<select data-m="${k}">${o.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select>`;
+const it=S.cats.map((c,ci)=>`<div class="card"><h2>${ed('cats.'+ci)}</h2>`+S.items.map((x,i)=>x.c!=ci?'':
+`<div class="row"><div class="nm">${ed(`items.${i}.n`)}<div class="meta">${ed(`items.${i}.v`,'data-num')} hrs · <span id="lp${i}"></span> ea</div></div>
+<button class="del" data-del="${i}">✕</button><div class="q"><button data-q="${i}" data-d="-1" aria-label="minus">−</button><b id="q${i}"></b><button data-q="${i}" data-d="1" aria-label="plus">+</button></div></div>`).join('')+`</div>`).join('');
+const wh=(x,y,r,cy)=>`<circle cx="${x}" cy="${cy}" r="${r}" fill="#111827"/><circle cx="${x}" cy="${cy}" r="${r*.4}" fill="#9ca3af"/>`;
+const VP=["M20 98L20 84Q22 78 40 76L90 72L120 48Q124 44 132 44L210 44Q220 44 226 50L252 72L296 76Q318 80 320 90L320 98Z","M14 98L14 60L150 60L150 42L172 26Q176 24 182 24L226 24Q232 24 236 30L252 58L300 64Q322 68 324 82L324 98Z","M14 100L14 16Q14 12 20 12L236 12L236 46L262 46L302 66Q324 70 326 86L326 100Z","M4 98L4 30L228 30L228 98ZM238 98L238 52L256 52L268 24L298 24L312 52L328 58L328 98Z"],VW=[[[78,262],17,98],[[80,270],19,100],[[80,272],19,104],[[40,76,260,300],13,102]];
+document.body.classList.toggle('demo',!!S.demo);
+$('#app').innerHTML=`
+${S.demo?'<div class="card" style="background:#fef3c7;border-color:#f59e0b;font-weight:700;text-align:center">DEMO COPY · every export is watermarked</div>':''}<div class="card hdr"><label class="logo" id="logo">Tap to add logo</label>
+<div><div class="co">${ed('txt.co')}</div><div class="sub">${ed('txt.phone')}</div><div class="sub">${ed('txt.tag')}</div></div><div class="tierbox" id="tierbox"></div></div>
+<div class="card thm"><h2>Button Colors</h2><div class="meta">Primary buttons</div><div class="sws" data-k="pri"></div><div class="meta" style="margin-top:8px">Dark buttons</div><div class="sws" data-k="dk"></div></div>
+<div class="fuel"><div class="bench">⛽ CA avg diesel: <b>$7.10/gal</b> (AAA, 12/13/26; sources range ≈ $6.50–$7.22)</div>
+<div class="grid"><div><label class="f">Diesel Price ($/gal)</label><input type="number" step=".01" inputmode="decimal" data-p="gas" data-num></div>
+<div><label class="f">Round-Trip Miles</label><input type="number" inputmode="decimal" data-p="miles" data-num></div>
+<div><label class="f">Service Truck MPG</label><input type="number" inputmode="decimal" data-p="mpg" data-num></div></div>
+<div class="frow"><span id="fuelTxt"></span><label class="sw"><input type="checkbox" data-p="fuelOn"> Add to quote</label></div></div>
+<div class="card"><div class="tl"><h2 style="margin:0">${ed('txt.hTruck')}</h2><span class="badge" id="badge"></span></div>
+<svg class="truck" viewBox="0 0 340 142" role="img" aria-label="Vehicle class and crew day load">
+<defs>${VP.map((d,i)=>`<path id="p${i}" d="${d}"/><clipPath id="cp${i}"><use href="#p${i}"/></clipPath>`).join('')}</defs>
+${VP.map((d,i)=>`<use class="v v${i}" href="#p${i}" fill="#f3f4f6"/>`).join('')}
+<g id="vclip" clip-path="url(#cp0)"><rect id="fill" x="0" y="6" width="340" height="106" fill="#0f766e" style="transform:scaleX(0)"/></g>
+${VP.map((d,i)=>`<g class="v v${i}"><use href="#p${i}" fill="none" stroke="#111827" stroke-width="3" stroke-linejoin="round"/>${VW[i][0].map(x=>wh(x,0,VW[i][1],VW[i][2])).join('')}</g>`).join('')}
+${[1,2,3].map(k=>`<line x1="${85*k}" y1="6" x2="${85*k}" y2="112" stroke="#111827" stroke-dasharray="4 3" opacity=".4"/><text x="${85*k}" y="136" text-anchor="middle" font-size="11" fill="#6b7280">${['¼','½','¾'][k-1]}</text>`).join('')}
+<text x="2" y="136" font-size="11" fill="#6b7280">0</text><text x="338" y="136" text-anchor="end" font-size="11" fill="#6b7280">Full</text></svg>
+<div class="tl"><span id="vol"></span><label class="meta">Crew day <input type="number" data-p="cap" data-num style="width:80px;min-height:36px;display:inline-block"> hrs</label></div></div>
+<div class="bar"><button id="edit" class="dk">✏️ Edit Prices & Text</button></div>
+<div class="card"><h2>${ed('txt.hSet')}</h2>
+<label class="f">Vehicle class (sets labor rate and the picture)</label>${sel('vc',VT.map((t,i)=>[i,t]))}
+<div class="rt" style="grid-template-columns:repeat(4,1fr);margin-top:8px"><span class="h">Car/SUV $/hr</span><span class="h">Pickup $/hr</span><span class="h">Medium $/hr</span><span class="h">Class 8 $/hr</span>
+${[0,1,2,3].map(i=>`<input type="number" inputmode="decimal" data-p="rates.${i}" data-num aria-label="rate ${i}">`).join('')}</div>
+<label class="f" style="margin-top:8px">Conditions: location, rust or seized parts, weather (multiplies labor hours)</label><div class="add" style="grid-template-columns:2fr 1fr">${sel('cond',[[1,'Normal: level lot, good access ×1'],[1.15,'Roadside / tight access ×1.15'],[1.3,'Rust, seized parts, heavy grime ×1.3'],[1.5,'Extreme: weather, soft ground, no space ×1.5']])}<input type="number" step=".05" inputmode="decimal" data-p="cond" data-num aria-label="condition multiplier"></div>
+<div class="add" style="grid-template-columns:1fr 1fr 1fr;margin-top:8px"><div><label class="f">Parts markup %</label><input type="number" inputmode="decimal" data-p="markup" data-num></div><div><label class="f">Target $/hr</label><input type="number" inputmode="decimal" data-p="target" data-num></div><div><label class="f">Deposit % of total</label><input type="number" inputmode="decimal" data-p="dep" data-num></div></div>
+<div class="add" style="grid-template-columns:3fr 1fr;margin-top:8px"><div><label class="f">Warranty text (prints on PDF)</label><input type="text" data-p="warranty"></div><div><label class="f">Valid (days)</label><input type="number" inputmode="numeric" data-p="valid" data-num></div></div></div>
+<div class="card"><h2>${ed('txt.hCust')}</h2>
+<label class="f">Customer / company</label><input type="text" data-p="cust.name" autocomplete="name"><label class="f" style="margin-top:8px">Phone / Email</label><input type="text" data-p="cust.contact">
+<label class="f" style="margin-top:8px">Service location / address</label><input type="text" data-p="cust.addr"><div class="add" style="grid-template-columns:1fr 1fr;margin-top:8px"><div><label class="f">Year / Make / Model</label><input type="text" data-p="veh.ymm"></div><div><label class="f">Engine (e.g. Cummins ISX15)</label><input type="text" data-p="veh.eng"></div></div>
+<div class="add" style="grid-template-columns:1fr 1fr 1fr;margin-top:6px"><div><label class="f">VIN</label><input type="text" data-p="veh.vin" autocapitalize="characters"></div><div><label class="f">Unit #</label><input type="text" data-p="veh.unit"></div><div><label class="f">Odometer / hours</label><input type="text" data-p="veh.odo"></div></div>
+<label class="f" style="margin-top:8px">Customer complaint / symptoms</label><textarea data-p="job.complaint"></textarea>
+<label class="f" style="margin-top:8px">Fault codes found (SPN/FMI, DTCs)</label><input type="text" data-p="job.codes">
+<label class="f" style="margin-top:8px">Diagnosis / recommended repair</label><textarea data-p="job.diag"></textarea>
+<label class="f" style="margin-top:8px">Job notes</label><textarea data-p="cust.notes"></textarea><div class="bar" style="margin-top:8px"><button id="mic">🎤 Voice Dictation (notes)</button></div>
+<div class="tb" style="margin-top:10px"><button data-t="b">📷 Before</button><button data-t="a">📷 After</button><button data-t="o">📷 Other</button></div><input type="file" id="pf" accept="image/*" multiple hidden><div id="photos" style="margin-top:8px"></div></div>
+<div class="card" style="margin-bottom:0"><h2>Labor</h2><div class="meta">Price = hours × labor rate × conditions. Tap + / − for quantity. Edit mode changes names and hours.</div></div>
+${it}
+<div class="card"><h2>Quick-Add Custom Labor</h2><div class="add" style="grid-template-columns:2fr 1fr auto"><input type="text" id="cn" placeholder="Labor description"><input type="number" id="cv" placeholder="hrs" inputmode="decimal"><button class="pri" id="ca">Add</button></div></div>
+<div class="card"><h2>${ed('txt.hParts')}</h2><div class="add" style="grid-template-columns:2fr 1fr 1fr 1fr auto"><input type="text" id="pn" placeholder="Part"><input type="number" id="pq" placeholder="Qty" inputmode="decimal"><input type="number" id="pc" placeholder="Cost $" inputmode="decimal"><input type="number" id="pk" placeholder="Core $" inputmode="decimal"><button class="pri" id="pa">Add</button></div><div id="parts"></div>
+<div class="meta">Enter your cost. The markup above is added to the quote. Core is the refundable deposit per unit.</div></div>
+<div class="card"><h2>${ed('txt.hFees')}</h2>${S.fees.map((f,i)=>`<div class="fee"><input type="checkbox" data-p="${f.t=='auto'?'fuelOn':'fees.'+i+'.on'}"><span>${ed(`fees.${i}.l`)}</span>${f.t=='auto'?'<span class="meta" id="faauto" style="text-align:right"></span>':f.t=='core'?'<span class="meta" id="facore" style="text-align:right"></span>':`<input type="number" inputmode="decimal" data-p="fees.${i}.r" data-num aria-label="${f.t}">`}</div>`).join('')}
+<div class="meta">Flat fees in $. Mileage is $ per mile × round-trip miles. After-hours and shop supplies are % of labor. Discount is % off labor and parts. Minimum charge tops up small calls. Sales tax applies to parts only (set 0 if not taxable).</div></div>
+<div class="card"><h2>Estimate</h2><div id="tot"></div></div>
+<div class="card"><h2>${ed('txt.hSign')}</h2><label class="sw"><input type="checkbox" data-p="auth"> Customer authorizes the work and charges above</label><canvas id="sig" width="600" height="200"></canvas><div class="add" style="grid-template-columns:1fr auto"><input type="text" data-p="sigName" placeholder="Printed name"><button id="sigc">Clear</button></div><div class="meta" id="sigt"></div></div>
+<div class="card"><h2>${ed('txt.hRem')}</h2>
+<label class="sw"><input type="checkbox" data-p="remOn"> Schedule next-service reminder</label>
+<div class="add" style="grid-template-columns:1fr 1fr;margin-top:6px"><div><label class="f">Service date</label><input type="date" data-p="svc"></div>
+<div><label class="f">Next service in</label>${sel('intv',[...IV,[-1,'Custom (set days)']])}</div></div>
+<div class="add" style="grid-template-columns:1fr 1fr;margin-top:6px"><div><label class="f">Custom interval (days)</label><input type="number" inputmode="numeric" data-p="intv" data-num></div>
+<div><label class="f">Alert me</label>${sel('lead',[[0,'On the day'],[1,'1 day before'],[3,'3 days before'],[7,'1 week before']])}</div></div>
+<label class="f" style="margin-top:8px">Reminder note (details for the next visit)</label><textarea data-p="remNote" placeholder="e.g. Re-check bird guard, bring 4-inch brush, customer prefers mornings"></textarea><label class="sw"><input type="checkbox" data-p="remNoteMsg"> Include note in customer message</label>
+<div class="er" style="margin-top:6px"><span id="due"></span></div>
+<label class="f" style="margin-top:8px">Customer survey link (editable in Edit mode)</label><input type="url" inputmode="url" class="edonly" readonly data-p="survey" placeholder="https://forms.gle/your-survey"><label class="f" style="margin-top:8px">Link text shown on the PDF (the PDF shows this clickable text instead of the long link)</label><input type="text" class="edonly" readonly data-p="surveyLabel">
+<div class="tb" style="margin-top:8px"><button id="ics">📅 Add to Calendar</button><button id="sms">💬 Text Customer</button><button id="cpy">📋 Copy Message</button></div>
+<div class="bar" style="margin-top:8px"><button id="osv">🔗 Open Survey</button></div><div class="meta" id="rmsg"></div></div>
+<div class="bar"><button class="pri" id="pdf">📄 Export Itemized PDF</button><button id="csv">📊 Export CSV</button><button class="dk" id="save">💾 Save As HTML</button><button id="demo">🧪 Save As Demo</button></div>
+<div style="margin-top:14px">
+<details><summary>Service Guide &amp; Surcharges</summary><div><table><tr><th>Item</th><th>Notes</th></tr>
+<tr><td>Service call / dispatch</td><td>Often $100–$250 for light duty; heavy-duty calls commonly start at $300+ with initial labor.</td></tr>
+<tr><td>After-hours, weekend, holiday</td><td>Premium or multiplier on labor. Confirm before dispatch.</td></tr>
+<tr><td>Mileage / deadhead</td><td>Charge per mile or a flat trip fee for long or rural runs.</td></tr>
+<tr><td>Minimum time</td><td>Many heavy-duty providers use a 1 hour minimum, billed in ½-hour increments.</td></tr>
+<tr><td>Diagnostic fee</td><td>Usually credited toward the repair if approved. Tell the customer up front.</td></tr>
+<tr><td>Cores</td><td>Turbos, injectors, starters, alternators and similar parts carry refundable core deposits.</td></tr>
+<tr><td>Bay work</td><td>Refer out engine overhauls, transmission and other jobs needing a lift or bay.</td></tr>
+<tr><td>Emissions equipment</td><td>Do not quote DPF, EGR or DEF deletes or tuning that defeats emissions controls. Federal and state law prohibits tampering.</td></tr>
+<tr><td>Safety</td><td>Chock wheels, use jack stands, bleed the air system, disconnect batteries, watch hot exhaust, check ground conditions. DEF is corrosive.</td></tr></table>
+<p class="meta">Rates are starting points. Adjust to your market.</p></div></details>
+<details><summary>Pricing Benchmarks &amp; Estimate Checklist</summary><div><p class="meta">Approximate 2026 U.S. figures from mobile mechanic and heavy-duty roadside pricing guides (ThePricer, LogRock, Fullbay data via Margin). Verify locally. The hours per job and the markup default are my estimates, so tune them to your experience.</p><table><tr><th>Item</th><th>Typical range</th></tr>
+<tr><td>Light-duty mobile labor</td><td>$80–$170/hr</td></tr><tr><td>Heavy-duty mobile labor</td><td>$125–$200/hr (examples at $175 and $185/hr)</td></tr>
+<tr><td>Call-out / dispatch</td><td>$100–$250 light; $300–$400 heavy emergency examples</td></tr>
+<tr><td>Diagnostics</td><td>$50–$200 light duty; about $300 for heavy-duty computer diagnostics in one example</td></tr>
+<tr><td>Class 8 roadside call + initial labor</td><td>$300–$1,000+</td></tr>
+<tr><td>Labor rate for 60% labor gross profit</td><td>About $147–$187/hr depending on billed hours</td></tr>
+<tr><td>Typical warranty</td><td>12 months / 12,000 miles on labor</td></tr></table>
+<p><b>Before you quote, confirm:</b> VIN, unit number, engine and model year; the complaint and fault codes; safe, level ground; parts availability and lead time; core charges; whether a parts deposit is needed; sales tax on parts; photos before and after; the customer's authorization signature; and that commercial auto and garage liability insurance are covered by your call-out and minimum charges.</p></div></details>
+<details><summary>Common Service Intervals</summary><div><table><tr><th>Service</th><th>Common interval (follow the engine maker's schedule)</th></tr>
+<tr><td>Engine oil and filter</td><td>Light-duty diesel about 5,000–10,000 mi; Class 8 often 15,000–50,000 mi depending on engine, oil and duty</td></tr>
+<tr><td>Fuel filters</td><td>Roughly 10,000–30,000 mi or per OEM</td></tr>
+<tr><td>DOT annual inspection</td><td>Every 12 months for commercial vehicles</td></tr>
+<tr><td>Coolant, DEF filter, air dryer</td><td>Per OEM schedule and condition testing</td></tr></table>
+<p class="meta">The reminder defaults to 7 days (a short follow-up or re-check). Pick any common interval from the dropdown or set custom days.</p></div></details>
+<details><summary>Estimator FAQ</summary><div><p><b>How is labor priced?</b> Hours × conditions multiplier × the labor rate for the vehicle class. The picture changes with the class you choose.</p><p><b>How are parts priced?</b> Your cost plus the markup percent. Core deposits are listed separately and are not marked up.</p><p><b>Deposit?</b> Set a percent to show the deposit due at approval on the estimate and PDF.</p><p><b>Where is my data?</b> Nothing leaves your device. Use Save As HTML to keep a quote or template.</p></div></details>
+<details><summary>Quick Instructions (iPhone &amp; Desktop)</summary><div><p><b>iPhone:</b> Save the .html file to Files (AirDrop, email, or Save As HTML). Open it in Safari, tap Share → Add to Home Screen. It runs without internet; if the home-screen icon needs a connection on your setup, open the file from Files instead. GPS needs permission and often an https page.</p><p><b>Desktop:</b> Open the file in any modern browser. Export Itemized PDF saves a PDF directly.</p><p><b>Templates:</b> Set your rates and branding, clear customer fields, and Save As HTML to keep a reusable template.</p></div></details></div>`;
+bind();rp();rpp();sigInit();update()}
+function bind(){
+$$('[data-p]').forEach(e=>{const x=get(e.dataset.p);if(e.type=='checkbox')e.checked=x;else if(e.tagName=='INPUT'||e.tagName=='TEXTAREA')e.value=x;else e.textContent=x;
+ e.addEventListener('input',()=>{let x=e.type=='checkbox'?e.checked:(e.tagName=='INPUT'||e.tagName=='TEXTAREA'?e.value:e.textContent);
+  if('num' in e.dataset)x=parseFloat(String(x).replace(/[^0-9.\-]/g,''))||0;set(e.dataset.p,x);update()})});
+$$('[data-q]').forEach(b=>b.onclick=()=>{const x=S.items[b.dataset.q];x.q=Math.max(0,x.q+ +b.dataset.d);update()});
+$$('[data-del]').forEach(b=>b.onclick=()=>{S.items.splice(b.dataset.del,1);build();setEdit(true)});
+$('#edit').onclick=()=>setEdit(!document.body.classList.contains('edit'));
+$$('select[data-m]').forEach(sl=>{const k=sl.dataset.m;sl.onchange=()=>{if(+sl.value<0){$('[data-p="intv"]').focus();return}S[k]=+sl.value;const i=$('[data-p="'+k+'"]');if(i)i.value=S[k];update()}});
+$('#ca').onclick=()=>{const n=$('#cn').value.trim();if(!n)return;if(!S.cats.includes('Custom'))S.cats.push('Custom');S.items.push({c:S.cats.indexOf('Custom'),n,v:+$('#cv').value||1,q:1});build()};
+$('#pa').onclick=()=>{const n=$('#pn').value.trim();if(!n)return;S.parts.push({n,q:+$('#pq').value||1,c:+$('#pc').value||0,core:+$('#pk').value||0});['#pn','#pq','#pc','#pk'].forEach(i=>$(i).value='');rpp();update()};
+$$('[data-t]').forEach(b=>b.onclick=()=>{pend=b.dataset.t;$('#pf').click()});
+$('#pf').onchange=async e=>{const fs=[...e.target.files];e.target.value='';for(const f of fs){const im=await img(f,900);S.photos.push({id:Date.now()+'_'+Math.random().toString(36).slice(2,6),tag:pend,src:im,t:f.lastModified||Date.now(),cap:''})}rp();update()};
+$('#mic').onclick=dictate;$('#pdf').onclick=savePdf;$('#csv').onclick=exportCsv;$('#save').onclick=()=>saveHtml(false);$('#demo').onclick=()=>saveHtml(true);
+$('#ics').onclick=dlIcs;
+$('#sms').onclick=()=>{const num=(S.cust.contact.match(/\+?[\d][\d\s().-]{6,}/)||[''])[0].replace(/[^\d+]/g,'');location.href='sms:'+num+(/iPhone|iPad/.test(navigator.userAgent)?'&':'?')+'body='+encodeURIComponent(msg())};
+$('#cpy').onclick=async()=>{try{await navigator.clipboard.writeText(msg());$('#rmsg').textContent='Message copied.'}catch(e){prompt('Copy this message:',msg())}};
+$('#osv').onclick=()=>{if(/^https?:\/\//i.test(S.survey))window.open(S.survey,'_blank','noopener');else $('#rmsg').textContent='Enter a survey link starting with http:// or https:// (tap Edit to change it).'}}
+function rpp(){$('#parts').innerHTML=S.parts.map((p,i)=>`<div class="li"><span>${E(p.n)} <small class="meta">${p.q} × ${m(p.c*(1+S.markup/100))}${p.core?' · core '+m(p.core)+' ea':''}</small></span><button data-px2="${i}">✕</button></div>`).join('');
+ $$('[data-px2]').forEach(b=>b.onclick=()=>{S.parts.splice(b.dataset.px2,1);rpp();update()})}
+function rp(){$('#photos').innerHTML=S.photos.length?`<div class="pg2">`+S.photos.map(p=>`<div class="pc"><img src="${p.src}" alt="photo"><div class="b"><input type="text" data-pc="${p.id}" value="${E(p.cap)}" placeholder="Caption"><b>${fmt(p.t)}</b>
+<select data-pt="${p.id}"><option value="b"${p.tag=='b'?' selected':''}>Before</option><option value="a"${p.tag=='a'?' selected':''}>After</option><option value="o"${p.tag=='o'?' selected':''}>Other</option></select><button class="x" data-px="${p.id}">Delete</button></div></div>`).join('')+`</div>`:'';
+ const P=id=>S.photos.find(x=>x.id==id);
+ $$('[data-pc]').forEach(i=>i.oninput=()=>{P(i.dataset.pc).cap=i.value});$$('[data-pt]').forEach(i=>i.onchange=()=>{P(i.dataset.pt).tag=i.value});
+ $$('[data-px]').forEach(b=>b.onclick=()=>{S.photos.splice(S.photos.indexOf(P(b.dataset.px)),1);rp();update()})}
+function dlIcs(){if(!S.remOn){$('#rmsg').textContent='Turn on the next-service reminder first.';return}
+ const d=due(),p=n=>String(n).padStart(2,'0'),ds=x=>x.getFullYear()+p(x.getMonth()+1)+p(x.getDate()),e=new Date(d.getTime()+864e5),esc=t=>String(t).replace(/\\/g,'\\\\').replace(/[,;]/g,'\\$&').replace(/\n/g,'\\n'),off=S.lead*24-9;
+ const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Vent Estimator//EN','BEGIN:VEVENT','UID:'+Date.now()+'@vent-estimator','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d{3}/g,''),'DTSTART;VALUE=DATE:'+ds(d),'DTEND;VALUE=DATE:'+ds(e),
+ 'SUMMARY:'+esc((S.demo?'[DEMO] ':'')+'Next vent/fan service: '+(S.cust.name||'customer')),'DESCRIPTION:'+esc('Services: '+(S.items.filter(x=>x.q>0).map(x=>x.n).join(', ')||'n/a')+'\nContact: '+S.cust.contact+(S.remNote?'\nNote: '+S.remNote:'')+'\n'+S.txt.co+' '+S.txt.phone),'LOCATION:'+esc(S.cust.addr),
+ 'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Service reminder','TRIGGER:'+(off>0?'-PT'+off+'H':'PT'+(-off)+'H'),'END:VALARM','END:VEVENT','END:VCALENDAR'];
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.join('\r\n')],{type:'text/calendar'}));a.download='next-service-'+(S.cust.name.trim().replace(/\W+/g,'-')||'customer')+'.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);$('#rmsg').textContent='Calendar file created. Open it to add the reminder.'}
+function laborRows(){const R=rate();return S.items.filter(x=>x.q>0).map(x=>{const h=x.q*x.v*S.cond;return{n:x.n,q:x.q,h,u:x.v*S.cond*R,t:h*R}})}
+function partRows(){const k=1+S.markup/100;return S.parts.map(p=>({n:p.n,q:p.q,u:p.c*k,t:p.q*p.c*k,core:p.q*(p.core||0),cu:p.core||0}))}
+function calc(){const L=laborRows(),P=partRows(),hrs=L.reduce((a,x)=>a+x.h,0),labor=L.reduce((a,x)=>a+x.t,0),parts=P.reduce((a,x)=>a+x.t,0),cores=P.reduce((a,x)=>a+x.core,0),sub=labor+parts,gal=S.mpg>0?S.miles/S.mpg:0,fc=gal*S.gas;
+ let lines=[],flat=0,disc=0;
+ S.fees.forEach(f=>{if(!f.on)return;let a=null,lb=f.l;if(f.t=='auto')a=fc;else if(f.t=='$')a=f.r;else if(f.t=='mi'){a=S.miles*f.r;lb+=' ('+S.miles+' mi)'}else if(f.t=='up'||f.t=='sup'){a=labor*f.r/100;lb+=' ('+f.r+'%)'}
+  if(a===null||(a===0&&f.t!='$'))return;lines.push([lb,a]);flat+=a});
+ S.fees.forEach(f=>{if(f.on&&f.t=='%'){const d=sub*f.r/100;disc+=d;lines.push([f.l+' ('+f.r+'%)',-d])}});
+ let pre=sub+flat-disc;
+ S.fees.forEach(f=>{if(f.on&&f.t=='min'&&sub>0&&pre<f.r){lines.push([f.l+' adjustment',f.r-pre]);pre=f.r}});
+ const rev=pre-parts;
+ S.fees.forEach(f=>{if(f.on&&f.t=='taxp'&&f.r>0&&parts>0){const t=parts*f.r/100;lines.push([f.l+' ('+f.r+'%)',t]);pre+=t}});
+ S.fees.forEach(f=>{if(f.on&&f.t=='core'&&cores>0){lines.push([f.l,cores]);pre+=cores}});
+ const total=Math.max(0,pre);return{L,P,hrs,vol:hrs,labor,parts,cores,sub,gal,fc,lines,total,rev,dep:total*(S.dep||0)/100}}
+function update(){const c=calc(),p=S.cap>0?c.hrs/S.cap:0,R=rate();
+ S.items.forEach((x,i)=>{const e=$('#q'+i);if(e)e.textContent=x.q;const l=$('#lp'+i);if(l)l.textContent=m(x.v*S.cond*R)});
+ S.fees[0].on=S.fuelOn;$$('[data-p="fuelOn"]').forEach(x=>x.checked=S.fuelOn);
+ $$('select[data-m]').forEach(sl=>{const k=sl.dataset.m,o=[...sl.options];const mt=o.find(x=>x.value!=='-1'&&+x.value==S[k]);sl.value=mt?mt.value:(k=='intv'?'-1':sl.value)});
+ $('#fuelTxt').textContent=`${c.gal.toFixed(1)} gal · ${m(c.fc)} fuel cost`;$('#faauto').textContent=m(c.fc);$('#facore').textContent=m(c.cores);
+ const vv=S.vc;$$('.v').forEach(e=>e.style.display=e.classList.contains('v'+vv)?'':'none');$('#vclip').setAttribute('clip-path','url(#cp'+vv+')');
+ const fl=$('#fill');fl.style.transform=`scaleX(${Math.min(1,p)})`;const col=p>=.9?'#dc2626':p>=.7?'#d97706':'#0f766e';fl.setAttribute('fill',col);fl.style.fill=col;
+ const tier=p==0?'No labor':p<=.25?'Quick call':p<=.5?'Half day':p<=.75?'Most of a day':p<=1?'Full day':Math.ceil(p)+' crew-days';
+ const b=$('#badge');b.textContent=tier;b.style.background=col;
+ $('#vol').innerHTML=`<b>${c.hrs.toFixed(2)}</b> hrs of ${S.cap}-hr day (${Math.round(p*100)}%) · ${VT[vv]} · ${m(R)}/hr`;
+ const fe=c.total-c.labor-c.parts,eff=c.hrs>0?c.rev/c.hrs:0,low=c.hrs>0&&eff<S.target;
+ $('#tot').innerHTML=`<div class="er"><span>Labor <small class="meta">${c.hrs.toFixed(2)} hrs</small></span><b>${m(c.labor)}</b></div>`+(c.parts>0?`<div class="er"><span>Parts</span><b>${m(c.parts)}</b></div>`:'')+
+ (c.lines.length?`<button class="er tg" id="bd" aria-expanded="${bdOpen}"><span>Fees &amp; adjustments <small>${bdOpen?'▴ hide':'▾ details'}</small></span><b>${m(fe)}</b></button>`+(bdOpen?c.lines.map(l=>`<div class="er sm"><span>${E(l[0])}</span><span>${m(l[1])}</span></div>`).join(''):''):'')+
+ `<div class="gt"><span>Total</span><span>${m(c.total)}</span></div>`+(c.dep>0?`<div class="eff">Deposit due at approval: <b>${m(c.dep)}</b> (${S.dep}%)</div>`:'')+
+ (c.hrs>0?`<div class="eff${low?' low':''}">${low?'⚠ ':''}Labor &amp; fees ≈ ${m(eff)}/hr · target ${m(S.target)}${low?' (below target)':''}</div>`:'');
+ const bd=$('#bd');if(bd)bd.onclick=()=>{bdOpen=!bdOpen;update()};
+ $('#sigt').textContent=S.sigT?'Signed '+fmt(S.sigT):'';
+ $('#due').innerHTML=S.remOn?`Next service due <b>${dueTxt()}</b> (${intvLabel()}), alert ${S.lead?S.lead+' day'+(S.lead>1?'s':'')+' before':'on the day'}`:'Reminder is off';
+ const lg=$('#logo');lg.innerHTML=S.logo?`<img src="${S.logo}" alt="logo">`:'Tap to add logo';const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.hidden=true;inp.id='lf';inp.onchange=async e=>{if(e.target.files[0]){S.logo=await img(e.target.files[0],320);update()}};lg.appendChild(inp)}
+function sigInit(){const cv=$('#sig'),x=cv.getContext('2d');x.lineWidth=3;x.lineCap='round';x.strokeStyle='#111827';
+ if(S.sig){const i=new Image();i.onload=()=>x.drawImage(i,0,0,cv.width,cv.height);i.src=S.sig}
+ let d=false;const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+ cv.onpointerdown=e=>{d=true;cv.setPointerCapture(e.pointerId);const[a,b]=pt(e);x.beginPath();x.moveTo(a,b);e.preventDefault()};
+ cv.onpointermove=e=>{if(!d)return;const[a,b]=pt(e);x.lineTo(a,b);x.stroke()};
+ cv.onpointerup=()=>{if(!d)return;d=false;S.sig=cv.toDataURL('image/png');S.sigT=Date.now();update()};
+ $('#sigc').onclick=()=>{x.clearRect(0,0,cv.width,cv.height);S.sig=null;S.sigT=0;update()}}
+function setEdit(on){document.body.classList.toggle('edit',on);$$('.ed').forEach(e=>e.contentEditable=on?'true':'false');$$('.edonly').forEach(e=>e.readOnly=!on);
+ $('#edit').textContent=on?'✅ Done Editing':'✏️ Edit Prices & Text';}
+function img(f,max){return new Promise(r=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const s=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');
+ c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);r(c.toDataURL(f.type=='image/png'&&max<400?'image/png':'image/jpeg',.72))};i.src=u})}
+function dictate(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return alert('Voice dictation is not supported in this browser. On iPhone, use the keyboard mic button.');
+ const r=new R();r.lang='en-US';r.interimResults=false;const b=$('#mic');b.textContent='🔴 Listening…';
+ r.onresult=e=>{const t=e.results[0][0].transcript,n=$('[data-p="cust.notes"]');n.value=(n.value?n.value+' ':'')+t;S.cust.notes=n.value;update()};
+ r.onend=()=>b.textContent='🎤 Voice Dictation';r.onerror=()=>b.textContent='🎤 Voice Dictation';r.start()}
+async function saveHtml(demo){if(S.demo)return;const was=document.body.classList.contains('edit');
+ const cl=document.documentElement.cloneNode(true);cl.querySelector('#app').innerHTML='';cl.querySelector('body').className='';
+ cl.querySelector('#st').textContent=JSON.stringify(demo?Object.assign({},S,{demo:true}):S).replace(/</g,'\\u003c');
+ const html='<!DOCTYPE html>\n'+cl.outerHTML,name='vent-quote-'+(demo?'DEMO-':'')+(S.cust.name.trim().replace(/\W+/g,'-')||'template')+'.html';
+ try{if(window.showSaveFilePicker){const h=await showSaveFilePicker({suggestedName:name,types:[{description:'HTML',accept:{'text/html':['.html']}}]});const w=await h.createWritable();await w.write(html);await w.close();return}}catch(e){if(e.name=='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+function toJpg(src){return new Promise(r=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0);
+ const d=c.toDataURL('image/jpeg',.85),b=atob(d.split(',')[1]),u=new Uint8Array(b.length);for(let k=0;k<b.length;k++)u[k]=b.charCodeAt(k);r({u,w:c.width,h:c.height})};i.onerror=()=>r(null);i.src=src})}
+async function savePdf(){
+ const name='estimate-'+(S.cust.name.trim().replace(/\W+/g,'-')||'quote')+'.pdf';let h=null;
+ try{if(window.showSaveFilePicker)h=await showSaveFilePicker({suggestedName:name,types:[{description:'PDF',accept:{'application/pdf':['.pdf']}}]})}catch(e){if(e.name=='AbortError')return}
+ const W=612,H=792,M=40,cx=document.createElement('canvas').getContext('2d'),tw=(t,z,b)=>(cx.font=(b?'bold ':'')+z+'px Helvetica, Arial',cx.measureText(t).width);
+ const esc=t=>String(t).replace(/[\\()]/g,'\\$&').replace(/[^\x20-\xff]/g,'?'),pages=[{c:'',im:[],lk:[]}],imgs=[];let y=H-M;
+ const P=()=>pages[pages.length-1];
+ const T=(x,yy,t,z=10,b=0,al='l')=>{t=String(t);if(al=='r')x-=tw(t,z,b);P().c+=`BT /F${b?2:1} ${z} Tf ${x.toFixed(1)} ${yy.toFixed(1)} Td (${esc(t)}) Tj ET\n`};
+ const L=(yy,w=.7)=>{P().c+=`${w} w ${M} ${yy} m ${W-M} ${yy} l S\n`};
+ const need=n=>{if(y-n<M){pages.push({c:'',im:[],lk:[]});y=H-M}};
+ const fit=(t,z,w,b)=>{t=String(t);while(t.length>1&&tw(t,z,b)>w)t=t.slice(0,-1);return t};
+ const wrap=(t,z,w)=>{const o=[];String(t).split('\n').forEach(par=>{let ln='';par.split(/\s+/).forEach(wd=>{const n=ln?ln+' '+wd:wd;if(tw(n,z,0)>w&&ln){o.push(ln);ln=wd}else ln=n});o.push(ln)});return o};
+ const addImg=(im,x,yy,w,hh)=>{imgs.push(im);const i=imgs.length;P().im.push(i);P().c+=`q ${w.toFixed(1)} 0 0 ${hh.toFixed(1)} ${x.toFixed(1)} ${yy.toFixed(1)} cm /Im${i} Do Q\n`};
+ const lnk=(x,yy,w,hh,u)=>P().lk.push({x:+x.toFixed(1),y:+yy.toFixed(1),w:+w.toFixed(1),h:+hh.toFixed(1),u});
+ const c=calc(),CW=W-2*M;let tx=M;
+ if(S.logo){const lg=await toJpg(S.logo);if(lg){const k=Math.min(110/lg.w,50/lg.h);addImg(lg,M,y-lg.h*k,lg.w*k,lg.h*k);tx=M+lg.w*k+12}}
+ T(tx,y-14,S.txt.co,16,1);T(tx,y-28,S.txt.phone,10);T(tx,y-41,S.txt.tag,9);
+ T(W-M,y-14,'REPAIR ESTIMATE',15,1,'r');T(W-M,y-28,fmt(Date.now()),8,0,'r');y-=62;L(y,1.5);y-=16;
+ const sec=t=>{need(44);y-=8;T(M,y,t,11,1);y-=4;L(y,1.2);y-=14};
+ const kv=(k,v)=>{if(!v)return;T(M,y,k+':',9,1);wrap(v,9,CW-110).forEach((t,i)=>{if(i)need(12);T(M+110,y,t,9);y-=12})};
+ const blk=(t,v)=>{if(!v)return;sec(t);wrap(v,9,CW).forEach(x=>{need(12);T(M,y,x,9);y-=12})};
+ sec('Customer & Vehicle');kv('Customer',S.cust.name);kv('Contact',S.cust.contact);kv('Location',S.cust.addr);
+ kv('Vehicle',S.veh.ymm);kv('Class',VT[S.vc]);kv('Engine',S.veh.eng);kv('VIN',S.veh.vin);kv('Unit #',S.veh.unit);kv('Odometer / hours',S.veh.odo);
+ blk('Complaint / Symptoms',S.job.complaint);kv('Fault codes',S.job.codes);blk('Diagnosis / Recommended Repair',S.job.diag);
+ if(c.L.length){sec('Labor');T(M,y,'Description',8,1);T(M+330,y,'Qty',8,1,'r');T(M+395,y,'Hours',8,1,'r');T(M+465,y,'Rate',8,1,'r');T(W-M,y,'Total',8,1,'r');y-=11;
+  c.L.forEach(x=>{need(14);T(M,y,fit(x.n,9,290),9);T(M+330,y,x.q,9,0,'r');T(M+395,y,x.h.toFixed(2),9,0,'r');T(M+465,y,m(x.u),9,0,'r');T(W-M,y,m(x.t),9,0,'r');y-=12});
+  need(14);T(M,y,'Labor subtotal  ('+c.hrs.toFixed(2)+' hrs @ '+m(rate())+'/hr, conditions x'+S.cond+')',9,1);T(W-M,y,m(c.labor),9,1,'r');y-=14}
+ if(c.P.length){sec('Parts');T(M,y,'Part',8,1);T(M+330,y,'Qty',8,1,'r');T(M+430,y,'Unit',8,1,'r');T(W-M,y,'Total',8,1,'r');y-=11;
+  c.P.forEach(x=>{need(14);T(M,y,fit(x.n+(x.cu?'  (core '+m(x.cu)+' ea)':''),9,290),9);T(M+330,y,x.q,9,0,'r');T(M+430,y,m(x.u),9,0,'r');T(W-M,y,m(x.t),9,0,'r');y-=12});
+  need(14);T(M,y,'Parts subtotal',9,1);T(W-M,y,m(c.parts),9,1,'r');y-=14}
+ sec('Estimate Summary');c.lines.forEach(l=>{need(13);T(M,y,fit(l[0],9,380),9);T(W-M,y,m(l[1]),9,0,'r');y-=12});
+ need(40);L(y+9,.6);y-=4;T(M,y,'TOTAL ESTIMATE',13,1);T(W-M,y,m(c.total),13,1,'r');y-=16;
+ if(c.dep>0){T(M,y,'Deposit due at approval ('+S.dep+'%)',10,1);T(W-M,y,m(c.dep),10,1,'r');y-=14}
+ blk('Job Notes',S.cust.notes);
+ sec('Terms');wrap('Warranty: '+S.warranty+'. Estimate valid for '+S.valid+' days; parts prices may change. Additional work found during the repair will be quoted for your approval before proceeding. Core deposits are refunded when the old part is returned.',9,CW).forEach(x=>{need(12);T(M,y,x,9);y-=12});
+ need(40);y-=6;T(M,y,(S.auth?'[x]  ':'[   ]  ')+'Customer authorizes the work and charges described above.',9,1);y-=14;
+ if(S.sig){need(100);const sg=await toJpg(S.sig),k=Math.min(200/sg.w,70/sg.h);addImg(sg,M,y-sg.h*k,sg.w*k,sg.h*k);y-=sg.h*k+12;T(M,y,(S.sigName||'')+(S.sigT?'    Signed: '+fmt(S.sigT):''),9);y-=14}
+ if(S.remOn||S.survey){need(60);y-=4;L(y+10,.5);if(S.remOn){T(M,y,'Next recommended service: '+dueTxt()+' ('+intvLabel()+')',10,1);y-=14;
+   if(S.remNote)wrap('Note: '+S.remNote,9,W-2*M).forEach(t=>{need(12);T(M,y,t,9);y-=12})}
+  if(/^https?:\/\//i.test(S.survey)){need(18);const lb=S.surveyLabel||'Take our quick survey',lw=tw(lb,10,1),q0='How did we do? ',x0=M+tw(q0,10,0);T(M,y,q0,10);P().c+='0.05 0.33 0.8 rg\n';T(x0,y,lb,10,1);P().c+=`0 g\n0.05 0.33 0.8 RG 0.6 w ${x0.toFixed(1)} ${y-2} m ${(x0+lw).toFixed(1)} ${y-2} l S\n0 G\n`;lnk(x0,y-3,lw,12,S.survey);y-=16}}
+ if(S.photos.length){need(150);T(M,y,'Photos',11,1);y-=6;L(y,1.2);y-=12;const cw=(W-2*M)/3;
+  for(let k=0;k<S.photos.length;k+=3){need(185);const top=y;for(let j=0;j<3&&k+j<S.photos.length;j++){const p=S.photos[k+j],x=M+j*cw,im=await toJpg(p.src),sc=Math.min((cw-8)/im.w,115/im.h),w=im.w*sc,hh=im.h*sc;
+   T(x,top-8,TG[p.tag],8,1);addImg(im,x,top-12-hh,w,hh);let ty=top-12-115-9;wrap(p.cap||'',8,cw-8).slice(0,2).forEach(t=>{T(x,ty,t,8);ty-=9});T(x,ty,fmt(p.t),7)}y-=185}}
+ pages.forEach((pa,j)=>{const ft=`${S.txt.co}  |  Repair estimate  |  ${fmt(Date.now())}`,pn=`Page ${j+1} of ${pages.length}`;pa.c+=`BT /F1 8 Tf ${M} 22 Td (${esc(fit(ft,8,CW-80))}) Tj ET\nBT /F1 8 Tf ${(W-M-tw(pn,8,0)).toFixed(1)} 22 Td (${esc(pn)}) Tj ET\n`});
+ if(S.demo)pages.forEach(pa=>{let w='q /GS1 gs 0.35 g\nBT /F2 120 Tf 0.7071 0.7071 -0.7071 0.7071 110 230 Tm (DEMO) Tj ET\n';for(let x=-60;x<W+120;x+=190)for(let yy=-40;yy<H+80;yy+=150)w+=`BT /F2 13 Tf 0.7071 0.7071 -0.7071 0.7071 ${x} ${yy} Tm (DEMO COPY - NOT FOR CLIENT USE) Tj ET\n`;pa.c+=w+'Q\n0.8 0 0 rg BT /F2 9 Tf 40 22 Td (DEMO COPY - NOT A REAL ESTIMATE) Tj ET\n0 g\n'});
+ const parts=[],offs=[];let len=0;const enc=t=>{const u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i)&255;return u};
+ const add=x=>{const u=typeof x=='string'?enc(x):x;parts.push(u);len+=u.length},ob=n=>{offs[n]=len;add(n+' 0 obj\n')};
+ const k=imgs.length,pg=j=>5+k+2*j+1;let N=5+k+2*pages.length;pages.forEach(pa=>{pa.ao=pa.lk.map(()=>N++)});add('%PDF-1.4\n');
+ ob(1);add('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+ ob(2);add(`<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_,j)=>pg(j)+' 0 R').join(' ')}] >>\nendobj\n`);
+ ob(3);add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n');
+ ob(4);add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n');
+ imgs.forEach((im,i)=>{ob(5+i);add(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.u.length} >>\nstream\n`);add(im.u);add('\nendstream\nendobj\n')});
+ pages.forEach((pa,j)=>{ob(pg(j)-1);add(`<< /Length ${pa.c.length} >>\nstream\n${pa.c}endstream\nendobj\n`);
+  ob(pg(j));add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Contents ${pg(j)-1} 0 R${pa.lk.length?' /Annots ['+pa.ao.map(a=>a+' 0 R').join(' ')+']':''} /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /ExtGState << /GS1 << /ca 0.2 /CA 0.2 >> >> /XObject << ${pa.im.map(i=>`/Im${i} ${4+i} 0 R`).join(' ')} >> >> >>\nendobj\n`);
+  pa.lk.forEach((l,i)=>{ob(pa.ao[i]);add(`<< /Type /Annot /Subtype /Link /Rect [${l.x} ${l.y} ${l.x+l.w} ${l.y+l.h}] /Border [0 0 0] /A << /S /URI /URI (${l.u.replace(/[\\()]/g,'\\$&')}) >> >>\nendobj\n`)})});
+ const xr=len;add(`xref\n0 ${N}\n0000000000 65535 f \n`+offs.slice(1,N).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${N} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);
+ const blob=new Blob(parts,{type:'application/pdf'});
+ if(h){const w=await h.createWritable();await w.write(blob);await w.close();return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+function csvCell(v){v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v)&&isNaN(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function csvText(){const c=calc(),n2=x=>+(+x).toFixed(2),R=[['REPAIR ESTIMATE'],['Company',S.txt.co],['Phone',S.txt.phone],['Generated',new Date().toISOString()],['Customer',S.cust.name],['Contact',S.cust.contact],['Location',S.cust.addr],
+ ['Vehicle',S.veh.ymm],['Class',VT[S.vc]],['Engine',S.veh.eng],['VIN',S.veh.vin],['Unit #',S.veh.unit],['Odometer / hours',S.veh.odo],['Complaint',S.job.complaint],['Fault codes',S.job.codes],['Diagnosis',S.job.diag],['Labor rate',n2(rate())],['Conditions multiplier',S.cond],['Parts markup %',S.markup],[],
+ ['LABOR'],['Description','Qty','Hours','Rate','Total']];
+ c.L.forEach(x=>R.push([x.n,x.q,n2(x.h),n2(x.u),n2(x.t)]));R.push([],['PARTS'],['Part','Qty','Unit price','Total','Core each']);c.P.forEach(x=>R.push([x.n,x.q,n2(x.u),n2(x.t),n2(x.cu)]));
+ R.push([],['SUMMARY'],['Labor',n2(c.labor)],['Parts',n2(c.parts)]);c.lines.forEach(l=>R.push([l[0],n2(l[1])]));R.push(['TOTAL ESTIMATE',n2(c.total)],['Deposit due',n2(c.dep)],['Authorized',S.auth?'yes':'no'],['Signed',S.sigT?new Date(S.sigT).toISOString():''],[],['PHOTOS'],['Tag','Caption','Time']);
+ S.photos.forEach(p=>R.push([TG[p.tag],p.cap,new Date(p.t).toISOString()]));
+ R.push([],['Next service',S.remOn?dueTxt()+' ('+intvLabel()+')':'none'],['Survey link',S.survey],['Reminder note',S.remNote||'']);if(S.demo){R.unshift(['*** DEMO COPY - NOT A REAL ESTIMATE ***'],[]);R.push([],['*** DEMO COPY ***'])}
+ return '\ufeff'+R.map(r=>r.map(csvCell).join(',')).join('\r\n')}
+async function exportCsv(){const name='estimate-'+(S.cust.name.trim().replace(/\W+/g,'-')||'quote')+'.csv';let h=null;
+ try{if(window.showSaveFilePicker)h=await showSaveFilePicker({suggestedName:name,types:[{description:'CSV',accept:{'text/csv':['.csv']}}]})}catch(e){if(e.name=='AbortError')return}
+ const blob=new Blob([csvText()],{type:'text/csv;charset=utf-8'});
+ if(h){const w=await h.createWritable();await w.write(blob);await w.close();return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+const PAL={pri:['#0f766e','#1d4ed8','#15803d','#c2410c','#b91c1c','#7e22ce','#be185d'],dk:['#111827','#374151','#1e3a8a','#14532d','#7c2d12','#581c87']};
+function applyTheme(){const r=document.documentElement.style;r.setProperty('--pri',S.pri||PAL.pri[0]);r.setProperty('--dk',S.dk||PAL.dk[0])}
+function themeUI(){$$('.sws').forEach(box=>{const k=box.dataset.k,cur=(S[k]||PAL[k][0]).toLowerCase();
+ box.innerHTML=PAL[k].map(c=>`<button data-c="${c}" class="${c==cur?'on':''}" style="background:${c}" aria-label="Color ${c}"></button>`).join('')+`<input type="color" value="${cur}" aria-label="Custom color">`;
+ box.querySelectorAll('button').forEach(b=>b.onclick=()=>{S[k]=b.dataset.c;applyTheme();themeUI();update()});box.querySelector('input').oninput=e=>{S[k]=e.target.value;applyTheme();update()}})}
+function themeUpdate(){const ed=document.body.classList.contains('edit');$$('.edonly').forEach(e=>e.readOnly=!ed);
+ ['#save','#demo'].forEach(i=>{const b=$(i);if(b){b.disabled=!!S.demo;b.title=S.demo?'Disabled in demo copy':''}});applyTheme()}
+{const _b=bind,_u=update;bind=function(){_b();themeUI()};update=function(){_u();themeUpdate()}}
+/* ===================== TIER MANAGER (single source of truth) ===================== */
+const TIER_FEATURES={voice:'#mic',photos:'[data-t]',calendar:'#ics',text:'#sms',copy:'#cpy',pdf:'#pdf',csv:'#csv',saveHtml:'#save',saveDemo:'#demo'};
+const FEATURE_NAMES={voice:'Voice dictation',photos:'Photo uploads',calendar:'Add to Calendar',text:'Text Customer',copy:'Copy Message',pdf:'Itemized PDF export',csv:'CSV export',saveHtml:'Save as HTML',saveDemo:'Save as Demo copy'};
+const PRO_TITLE='Pro feature: tap to unlock';
+const normalizeKey=k=>String(k||'').toUpperCase().replace(/\s+/g,'');
+const isKeyValidLocal=k=>!!normalizeKey(k)&&LICENSE_CONFIG.validKeys.some(v=>normalizeKey(v)===normalizeKey(k));
+function readStoredTier(){try{const r=JSON.parse(localStorage.getItem(LICENSE_CONFIG.storageKey)||'null');if(!r||r.tier!=='pro')return null;return r.src==='gumroad'||isKeyValidLocal(r.key)?r:null}catch(e){return null}}
+let TIER=readStoredTier()?'pro':'demo';
+const isProUser=()=>TIER==='pro';
+const isLocked=id=>!isProUser()&&LICENSE_CONFIG.lockedFeatures.includes(id);
+/* Returns true if the choice was saved to localStorage. */
+function setTier(tier,key,src){TIER=tier;let ok=true;
+ try{if(tier==='pro')localStorage.setItem(LICENSE_CONFIG.storageKey,JSON.stringify({tier:'pro',key:normalizeKey(key),src:src||'local',t:Date.now(),checked:Date.now()}));else localStorage.removeItem(LICENSE_CONFIG.storageKey)}catch(e){ok=false}
+ update();return ok}
+/* ---- Gumroad calls ---- */
+async function gumroadVerify(key,increment){
+ const res=await fetch(GUMROAD.apiUrl,{method:'POST',body:new URLSearchParams({product_id:GUMROAD.productId,license_key:key,increment_uses_count:String(!!increment)})});
+ let j={};try{j=await res.json()}catch(e){}
+ j._status=res.status;return j}
+const gumroadOk=j=>{const p=j.purchase||{};return j.success===true&&!p.refunded&&!p.chargebacked&&!(p.disputed&&!p.dispute_won)};
+/* Validate a license key. Returns {valid:boolean, key?, src?, reason?}. */
+async function verifyLicenseKey(raw){
+ const key=normalizeKey(raw);if(!key)return{valid:false,reason:'Enter your license key.'};
+ if(isKeyValidLocal(key))return{valid:true,key,src:'local'};            // offline test keys (validKeys) only
+ try{
+  const peek=await gumroadVerify(key,false);                              // read-only look: does not use up an activation
+  if(peek.success!==true)return{valid:false,reason:peek._status===404?'That key was not recognized. Check for typos and try again.':'The license server could not check that key right now. Please try again in a moment.'};
+  if(!gumroadOk(peek))return{valid:false,reason:'This license is no longer active (refunded or disputed).'};
+  if((peek.uses||0)>=GUMROAD.maxActivations)return{valid:false,reason:'This key has reached its device limit. Please contact support.'};
+  const act=await gumroadVerify(key,true);                                // now count this phone
+  return act.success===true?{valid:true,key,src:'gumroad'}:{valid:false,reason:'Could not activate. Please try again.'};
+ }catch(e){return{valid:false,reason:'Could not reach the license server. Check your signal and try again.'}}}
+/* Re-check an unlocked Gumroad license (refunds / disputes). Runs on load and when the phone comes back online. */
+async function recheckLicense(){
+ let r;try{r=JSON.parse(localStorage.getItem(LICENSE_CONFIG.storageKey)||'null')}catch(e){return}
+ if(!r||r.tier!=='pro'||r.src!=='gumroad')return;
+ const day=864e5,age=Date.now()-(r.checked||r.t||0);
+ if(age<GUMROAD.recheckDays*day)return;
+ try{const j=await gumroadVerify(r.key,false);
+  if(j.success===true&&gumroadOk(j)){r.checked=Date.now();try{localStorage.setItem(LICENSE_CONFIG.storageKey,JSON.stringify(r))}catch(e){}}
+  else if(j._status===404||(j.success===true&&!gumroadOk(j)))setTier('demo');   // revoked, refunded or disputed
+  else if(age>GUMROAD.graceDays*day)setTier('demo');                             // server trouble for too long
+ }catch(e){if(age>GUMROAD.graceDays*day)setTier('demo')}                          // offline: keep Pro until the grace period ends
+}
+async function activateLicense(raw){const msg=$('#tmMsg');msg.className='';msg.textContent='Checking…';
+ let r;try{r=await verifyLicenseKey(raw)}catch(e){r={valid:false,reason:'Could not verify the key. Check your connection and try again.'}}
+ if(!r.valid){msg.textContent=r.reason;return}
+ const saved=setTier('pro',r.key,r.src);msg.className='ok';msg.textContent=saved?'✓ Pro unlocked. Thank you!':'✓ Pro unlocked for this session (browser storage is unavailable).';
+ setTimeout(closeModal,900)}
+/* ---- Upgrade modal ---- */
+let lastFocus=null;
+function openModal(id){const m=document.getElementById('tierModal');$('#tmFeat').textContent=id&&FEATURE_NAMES[id]?'🔒 '+FEATURE_NAMES[id]+' is a Pro feature.':'Unlock every feature with a Pro license.';
+ $('#tmMsg').className='';$('#tmMsg').textContent='';lastFocus=document.activeElement;m.hidden=false;document.body.classList.add('noscroll');$('#tmClose').focus()}
+function closeModal(){const m=document.getElementById('tierModal');m.hidden=true;document.body.classList.remove('noscroll');if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(e){}}
+/* ---- Apply permissions to the UI (called after every render / update) ---- */
+function renderTierBox(){const b=document.getElementById('tierbox');if(!b)return;
+ b.innerHTML=isProUser()?'<span class="pill proon">Pro Active (Tier 2)</span><button class="lnk" data-act="reset">Reset to Demo</button>':'<span class="pill demo">Demo Mode (Tier 1)</span><button class="pri sm" data-act="upgrade">⭐ Upgrade to Pro</button>'}
+function applyTierPermissions(){
+ for(const id in TIER_FEATURES)$$(TIER_FEATURES[id]).forEach(el=>{el.dataset.feature=id;const lock=isLocked(id);el.classList.toggle('locked',lock);
+  if(lock){el.setAttribute('aria-disabled','true');el.title=PRO_TITLE}else{el.removeAttribute('aria-disabled');if(el.title===PRO_TITLE)el.removeAttribute('title')}});
+ renderTierBox()}
+{const _u=update;update=function(){_u();applyTierPermissions()}}
+/* Capture-phase guard: any tap on a locked feature opens the modal instead of running it. */
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-feature]');if(!el||!isLocked(el.dataset.feature))return;
+ e.preventDefault();e.stopImmediatePropagation();openModal(el.dataset.feature)},true);
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-act]');if(!a)return;if(a.dataset.act==='upgrade')openModal();else if(a.dataset.act==='reset')setTier('demo')});
+document.getElementById('tmClose').addEventListener('click',closeModal);
+document.getElementById('tierModal').addEventListener('click',e=>{if(e.target.id==='tierModal')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('tierModal').hidden)closeModal()});
+document.getElementById('tmGo').addEventListener('click',()=>activateLicense($('#tmKey').value));
+document.getElementById('tmKey').addEventListener('keydown',e=>{if(e.key==='Enter')activateLicense(e.target.value)});
+window.addEventListener('storage',e=>{if(e.key===LICENSE_CONFIG.storageKey){TIER=readStoredTier()?'pro':'demo';update()}});
+build();
+recheckLicense();window.addEventListener('online',recheckLicense);
+</script>
+</body>
+</html>
