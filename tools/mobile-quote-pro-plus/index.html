@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mobile Quote Pro+ Simulator (Simulation)</title>
+<style>
+  :root { --bg: #0f172a; --panel: #1e293b; --panel2: #172033; --line: #334155; --text: #e2e8f0; --muted: #94a3b8; --orange: #ea580c; --orange2: #fb923c; --green: #22c55e; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  header { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 19px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 0 0 8px; color: var(--orange2); }
+  .sim-banner { display: inline-block; background: var(--orange); color: #fff; font-weight: 700; font-size: 12px; letter-spacing: .04em; padding: 3px 8px; border-radius: 4px; margin-bottom: 6px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  main { padding: 12px 16px 30px; max-width: 1280px; margin: 0 auto; }
+  .toolbar, .samples { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+  button, .file-btn { background: #334155; color: var(--text); border: 1px solid #475569; border-radius: 6px; padding: 6px 10px; font-size: 13px; cursor: pointer; }
+  button:hover, .file-btn:hover { border-color: var(--orange2); }
+  button.primary { background: var(--orange); border-color: var(--orange); color: #fff; font-weight: 600; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.choice { min-width: 120px; }
+  input[type=text], input[type=number] { background: #0b1220; color: var(--text); border: 1px solid #475569; border-radius: 6px; padding: 6px 8px; font-size: 14px; min-width: 0; }
+  .file-btn input { display: none; }
+  .status { font-size: 13px; margin: 4px 0 10px; }
+  .status.err { color: #fca5a5; }
+  .status.ok { color: #86efac; }
+  .grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 12px; }
+  @media (max-width: 980px) { .grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } main { padding: 10px; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; min-width: 0; }
+  .phone { background: var(--panel2); }
+  .row { display: flex; gap: 6px; margin-top: 8px; }
+  .row input { flex: 1; }
+  .transcript, .sms-list { display: flex; flex-direction: column; gap: 6px; max-height: 420px; overflow-y: auto; padding: 4px 0; }
+  .bubble { max-width: 92%; padding: 7px 10px; border-radius: 10px; white-space: pre-wrap; word-wrap: break-word; font-size: 14px; }
+  .bubble.mca { align-self: flex-start; background: #334155; }
+  .bubble.caller { align-self: flex-end; background: #7c2d12; }
+  .bubble.sms { align-self: stretch; max-width: 100%; background: #0b1220; border: 1px solid var(--line); }
+  .bubble.sms.customer_estimate { border-color: var(--orange); }
+  .bubble.sms.owner_alert { border-color: #f59e0b; }
+  .bubble .meta { display: block; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+  .who { font-size: 11px; color: var(--muted); }
+  .choices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  label.inline { font-size: 13px; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
+  .pending { font-size: 13px; margin-top: 8px; }
+  .pending div { padding: 3px 0; border-top: 1px solid var(--line); }
+  footer { padding: 10px 16px 20px; color: var(--muted); font-size: 12px; text-align: center; }
+  .usage { font-size: 13px; }
+  .usage b { color: var(--orange2); }
+  details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+  pre.small { white-space: pre-wrap; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div class="sim-banner">SIMULATION ONLY - NO REAL CALLS OR TEXTS</div>
+  <h1>Mobile Quote Pro+ Simulator</h1>
+  <div class="muted">Play the caller and the shop owner to try the Missed-Call Assistant flow. Nothing connects to Twilio, Grok, or any paid service. All phone numbers are fake 555 numbers.</div>
+</header>
+<main>
+  <div class="toolbar">
+    <label class="inline">Caller number <input type="text" id="callerPhone" value="(555) 010-0411" size="15"></label>
+    <label class="inline">Call minutes <input type="number" id="callMinutes" value="3" min="0" step="0.5" style="width:64px"></label>
+    <button class="primary" id="startCallBtn" type="button">Start simulated call</button>
+    <button id="hangUpBtn" type="button">Caller hangs up</button>
+    <label class="file-btn">Load Price List file<input id="priceListFile" type="file" accept="application/json,.json"></label>
+    <button id="defaultListBtn" type="button">Use test Price List</button>
+    <button id="csvBtn" type="button">Export CSV</button>
+    <button id="jsonBtn" type="button">Export JSON</button>
+    <button id="advanceBtn" type="button" title="Moves the simulated clock forward 25 hours">Skip 25 hours</button>
+    <button id="resetBtn" type="button">Reset simulation</button>
+  </div>
+  <div class="status" id="statusLine">Loaded the test Price List for Apex Mobile Auto Repair.</div>
+  <div class="usage" id="usageLine"></div>
+
+  <h2 style="margin-top:12px;">One-click sample calls</h2>
+  <div class="samples" id="samples">
+    <button type="button" data-sample="yes">Quote, owner replies YES</button>
+    <button type="button" data-sample="edit">Quote, owner replies EDIT then YES</button>
+    <button type="button" data-sample="call">Quote, owner replies CALL</button>
+    <button type="button" data-sample="noconsent">Quote, caller says no to texts</button>
+    <button type="button" data-sample="nomatch">Quote, job not on price list</button>
+    <button type="button" data-sample="emergency">Emergency</button>
+    <button type="button" data-sample="voicemail">Go to Voicemail</button>
+    <button type="button" data-sample="multi">Two quotes waiting (Q IDs)</button>
+  </div>
+
+  <div class="grid">
+    <section class="panel" id="callerPanel">
+      <h2>Caller &amp; MCA</h2>
+      <div class="muted" id="callState">No call in progress.</div>
+      <div class="transcript" id="transcript" aria-live="polite"></div>
+      <div class="choices" id="menuChoices" hidden>
+        <button class="choice" type="button" data-say="1">1 Emergency</button>
+        <button class="choice" type="button" data-say="2">2 Request Quote</button>
+        <button class="choice" type="button" data-say="3">3 Go to Voicemail</button>
+      </div>
+      <div class="choices" id="yesNoChoices" hidden>
+        <button class="choice" type="button" data-say="Yes">Yes, text me</button>
+        <button class="choice" type="button" data-say="No">No texts</button>
+      </div>
+      <div class="row">
+        <input type="text" id="callerInput" placeholder="Type what the caller says" autocomplete="off">
+        <button class="primary" id="callerSendBtn" type="button">Say</button>
+      </div>
+    </section>
+
+    <section class="panel phone" id="ownerPanel">
+      <h2>Owner's phone <span class="who" id="ownerNumber"></span></h2>
+      <div class="sms-list" id="ownerSms"></div>
+      <div class="choices">
+        <button type="button" data-owner="YES">YES</button>
+        <button type="button" data-owner="EDIT 400-450">EDIT 400-450</button>
+        <button type="button" data-owner="CALL">CALL</button>
+      </div>
+      <div class="row">
+        <input type="text" id="ownerInput" placeholder="Reply, e.g. YES Q1" autocomplete="off">
+        <button class="primary" id="ownerSendBtn" type="button">Send</button>
+      </div>
+      <div class="row">
+        <label class="inline"><input type="checkbox" id="strangerToggle"> Send from a different number (555) 010-0999</label>
+      </div>
+      <div class="pending" id="pendingList"></div>
+    </section>
+
+    <section class="panel phone" id="customerPanel">
+      <h2>Customer's phone <span class="who" id="customerNumber"></span></h2>
+      <div class="sms-list" id="customerSms"></div>
+      <div class="choices">
+        <button type="button" data-cust="STOP">STOP</button>
+        <button type="button" data-cust="START">START</button>
+        <button type="button" data-cust="HELP">HELP</button>
+        <button type="button" data-cust="YES">YES</button>
+      </div>
+      <div class="row">
+        <input type="text" id="customerInput" placeholder="Customer texts back" autocomplete="off">
+        <button id="customerSendBtn" type="button">Send</button>
+      </div>
+      <div class="muted" style="margin-top:6px;">A price only shows up here after the owner replies YES.</div>
+    </section>
+  </div>
+
+  <details style="margin-top:14px;">
+    <summary>Price List and MCA settings in use</summary>
+    <pre class="small" id="configView"></pre>
+  </details>
+</main>
+<footer>Pro+ MCA v0.1.0 framework - simulation for testing the workflow before any live setup.</footer>
+
+<!-- FRAMEWORK MODULES START -->
+<script>
+/* ---- src/version.js ---- */
+/* Pro+ MCA v0.1.0 - version stamp */
+(function (root) {
+  var M = root.MCAModules = root.MCAModules || {};
+  M.VERSION = "0.1.0";
+  if (typeof module === "object" && module.exports) module.exports = M.VERSION;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+/* ---- src/util.js ---- */
+/* Pro+ MCA v0.1.0 - small shared helpers (no dependencies) */
+(function (root) {
+  var M = root.MCAModules = root.MCAModules || {};
+
+  function round2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+
+  function money(n) {
+    var v = round2(n);
+    var s = Math.abs(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return (v < 0 ? "-$" : "$") + s;
+  }
+
+  function priceText(low, high) {
+    if (low == null) return "";
+    if (high == null || round2(high) === round2(low)) return money(low);
+    return money(low) + " to " + money(high);
+  }
+
+  /* Digits only, US 11-digit numbers drop the leading 1. */
+  function normalizePhone(p) {
+    var d = String(p == null ? "" : p).replace(/\D/g, "");
+    if (d.length === 11 && d.charAt(0) === "1") d = d.slice(1);
+    return d;
+  }
+
+  function samePhone(a, b) {
+    var x = normalizePhone(a), y = normalizePhone(b);
+    return x.length > 0 && x === y;
+  }
+
+  function formatPhone(p) {
+    var d = normalizePhone(p);
+    if (d.length === 10) return "(" + d.slice(0, 3) + ") " + d.slice(3, 6) + "-" + d.slice(6);
+    return String(p == null ? "" : p);
+  }
+
+  function clean(s, max) {
+    var t = String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+    if (max && t.length > max) t = t.slice(0, max);
+    return t;
+  }
+
+  function firstName(name) {
+    var t = clean(name);
+    return t ? t.split(" ")[0] : "there";
+  }
+
+  function deepClone(o) { return o == null ? o : JSON.parse(JSON.stringify(o)); }
+
+  function isFiniteNumber(v) { return typeof v === "number" && isFinite(v); }
+
+  function pad2(n) { return String(n).padStart(2, "0"); }
+
+  /* Local time, readable: 2026-12-27 18:40 */
+  function localStamp(ms) {
+    var d = new Date(ms);
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  }
+
+  function monthKey(ms) {
+    var d = new Date(ms);
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1);
+  }
+
+  function escapeRegExp(s) { return String(s).replace(/[.*+?^$()|[\]\\{}]/g, "\\$&"); }
+
+  /* Whole-word / phrase match, case-insensitive. */
+  function hasPhrase(text, phrase) {
+    var p = String(phrase || "").trim().toLowerCase();
+    if (!p) return false;
+    var re = new RegExp("(^|[^a-z0-9])" + escapeRegExp(p) + "($|[^a-z0-9])", "i");
+    return re.test(String(text || "").toLowerCase());
+  }
+
+  M.util = {
+    round2: round2, money: money, priceText: priceText, normalizePhone: normalizePhone, samePhone: samePhone,
+    formatPhone: formatPhone, clean: clean, firstName: firstName, deepClone: deepClone, isFiniteNumber: isFiniteNumber,
+    localStamp: localStamp, monthKey: monthKey, hasPhrase: hasPhrase, escapeRegExp: escapeRegExp
+  };
+  if (typeof module === "object" && module.exports) module.exports = M.util;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+/* ---- src/price-list-loader.js ---- */
+/* Pro+ MCA v0.1.0 - Price List loader.
+ * Reads a Pro "Price List Backup" file (schemaVersion 1.4 layout from Mobile Auto Quote Pro v2.11.0)
+ * and the separate MCA config file. Validates both and rejects bad files with a plain message. */
+(function (root) {
+  var M = root.MCAModules = root.MCAModules || {};
+  var U = M.util;
+
+  function fail(msg) { return { ok: false, error: msg }; }
+
+  function parseJson(input, what) {
+    if (input && typeof input === "object") return { ok: true, data: input };
+    if (typeof input !== "string") return fail("That " + what + " could not be read. Please choose a JSON file.");
+    var text = input.replace(/^\uFEFF/, "");
+    if (!text.trim()) return fail("That " + what + " is empty.");
+    try { return { ok: true, data: JSON.parse(text) }; }
+    catch (e) { return fail("That " + what + " is not a valid JSON file. It may be damaged or it may not be a price list."); }
+  }
+
+  function num(v) {
+    if (typeof v === "number") return isFinite(v) ? v : null;
+    if (typeof v === "string" && v.trim() !== "" && isFinite(Number(v))) return Number(v);
+    return null;
+  }
+
+  function validatePriceList(d) {
+    if (!d || typeof d !== "object" || Array.isArray(d)) return fail("This file is not a Price List Backup. Please choose the file saved from Pro with Save Price List Backup.");
+    if (!d.business || typeof d.business !== "object" || !d.pricing || typeof d.pricing !== "object" || !Array.isArray(d.presets)) {
+      return fail("This file is not a Price List Backup. It is missing the shop info, prices, or job list.");
+    }
+    if (d.schemaVersion != null && String(d.schemaVersion).split(".")[0] !== "1") {
+      return fail("This Price List Backup uses a format MCA v0.1.0 does not know (schema " + U.clean(d.schemaVersion, 20) + ").");
+    }
+    if (d.niche != null && d.niche !== "mobile_auto_repair") {
+      return fail("This Price List Backup is for a different trade (" + U.clean(d.niche, 40) + "). MCA v0.1.0 works with mobile auto repair price lists.");
+    }
+    var name = typeof d.business.name === "string" ? d.business.name.trim() : "";
+    if (!name) return fail("The Price List Backup has no shop name.");
+    var p = d.pricing;
+    var required = [
+      ["baseLaborRatePerHour", "labor rate"],
+      ["mobileCalloutFee", "callout fee"],
+      ["salesTaxPct", "sales tax"],
+      ["defaultPartsMarkupPct", "parts markup"],
+      ["defaultShopSuppliesPct", "shop supplies percent"],
+      ["defaultMpg", "MPG"],
+      ["defaultGasPricePerGallon", "gas price"]
+    ];
+    var pricing = {};
+    for (var i = 0; i < required.length; i++) {
+      var key = required[i][0];
+      var v = num(p[key]);
+      if (v == null || v < 0) return fail("The Price List Backup has a missing or invalid " + required[i][1] + ".");
+      pricing[key] = v;
+    }
+    if (pricing.defaultMpg <= 0) return fail("The Price List Backup has an MPG of zero, so the driving fee cannot be figured.");
+    if (!Array.isArray(p.vehicleClasses) || !p.vehicleClasses.length) return fail("The Price List Backup has no vehicle types.");
+    var classes = [];
+    for (var c = 0; c < p.vehicleClasses.length; c++) {
+      var vc = p.vehicleClasses[c];
+      if (!vc || typeof vc !== "object" || typeof vc.id !== "string" || !vc.id) return fail("A vehicle type in the Price List Backup is not set up correctly.");
+      var mult = num(vc.rateMultiplier);
+      if (mult == null || mult < 0) return fail("A vehicle type in the Price List Backup has an invalid price multiplier.");
+      classes.push({ id: vc.id, label: typeof vc.label === "string" && vc.label ? vc.label : vc.id, rateMultiplier: mult });
+    }
+    var conditions = [];
+    if (p.conditionMultipliers != null) {
+      if (!Array.isArray(p.conditionMultipliers)) return fail("The extra job fees in the Price List Backup are not set up correctly.");
+      for (var m = 0; m < p.conditionMultipliers.length; m++) {
+        var cm = p.conditionMultipliers[m];
+        if (!cm || typeof cm !== "object" || typeof cm.id !== "string") return fail("An extra job fee in the Price List Backup is not set up correctly.");
+        var cv = num(cm.value);
+        if (cv == null) return fail("An extra job fee in the Price List Backup has an invalid amount.");
+        conditions.push({ id: cm.id, label: typeof cm.label === "string" ? cm.label : cm.id, type: cm.type === "labor_pct" ? "labor_pct" : "flat", value: cv });
+      }
+    }
+    if (!d.presets.length) return fail("The Price List Backup has no jobs.");
+    var presets = [];
+    var seen = {};
+    for (var j = 0; j < d.presets.length; j++) {
+      var pr = d.presets[j];
+      if (!pr || typeof pr !== "object" || typeof pr.name !== "string" || !pr.name.trim()) return fail("A job in the Price List Backup has no name.");
+      var id = typeof pr.id === "string" && pr.id ? pr.id : "job_" + j;
+      if (seen[id]) return fail("Two jobs in the Price List Backup share the same ID (" + U.clean(id, 40) + ").");
+      seen[id] = true;
+      var hours = num(pr.hours);
+      if (hours == null || hours < 0) return fail("The job \"" + U.clean(pr.name, 60) + "\" has missing or invalid hours.");
+      var parts = [];
+      if (pr.parts != null) {
+        if (!Array.isArray(pr.parts)) return fail("The parts for \"" + U.clean(pr.name, 60) + "\" are not set up correctly.");
+        for (var k = 0; k < pr.parts.length; k++) {
+          var pt = pr.parts[k];
+          if (!pt || typeof pt !== "object") return fail("A part for \"" + U.clean(pr.name, 60) + "\" is not set up correctly.");
+          var qty = pt.qty == null ? 1 : num(pt.qty);
+          var cost = pt.cost == null ? 0 : num(pt.cost);
+          if (qty == null || qty < 0 || cost == null || cost < 0) return fail("A part for \"" + U.clean(pr.name, 60) + "\" has an invalid quantity or cost.");
+          parts.push({ name: typeof pt.name === "string" ? pt.name : "Part", qty: qty, cost: cost });
+        }
+      }
+      presets.push({ id: id, name: pr.name.trim(), description: typeof pr.description === "string" ? pr.description : "", hours: hours, parts: parts });
+    }
+    pricing.vehicleClasses = classes;
+    pricing.conditionMultipliers = conditions;
+    return {
+      ok: true,
+      priceList: {
+        schemaVersion: d.schemaVersion == null ? "" : String(d.schemaVersion),
+        appVersion: d.appVersion == null ? "" : String(d.appVersion),
+        niche: d.niche || "mobile_auto_repair",
+        business: {
+          name: name,
+          phone: typeof d.business.phone === "string" ? d.business.phone : "",
+          email: typeof d.business.email === "string" ? d.business.email : "",
+          serviceArea: typeof d.business.serviceArea === "string" ? d.business.serviceArea : "",
+          quoteFooter: typeof d.business.quoteFooter === "string" ? d.business.quoteFooter : "This is a quick estimate, not a final invoice."
+        },
+        pricing: pricing,
+        presets: presets,
+        humanApprovalRequired: !(d.tier2ProPlus && d.tier2ProPlus.humanApprovalRequired === false)
+      }
+    };
+  }
+
+  function loadPriceList(input) {
+    var parsed = parseJson(input, "Price List file");
+    if (!parsed.ok) return parsed;
+    return validatePriceList(parsed.data);
+  }
+
+  var DEFAULT_MCA_CONFIG = {
+    mcaConfigVersion: "0.1.0",
+    shop: { ownerMobile: "", mcaNumber: "" },
+    approval: { expiryHours: 24 },
+    usage: { monthlyMinuteCap: 150 },
+    estimate: { rangeUpliftPct: 15, taxMode: "parts", roundTrip: true, defaultDiscount: { type: "amount", value: 0 }, applyExtraJobFees: false },
+    jobMatching: {},
+    vehicleTypeMatching: {}
+  };
+
+  function validateMcaConfig(d) {
+    if (!d || typeof d !== "object" || Array.isArray(d)) return fail("This file is not an MCA settings file.");
+    var cfg = U.deepClone(DEFAULT_MCA_CONFIG);
+    var shop = d.shop || {};
+    if (typeof shop.ownerMobile !== "string" || U.normalizePhone(shop.ownerMobile).length < 10) {
+      return fail("The MCA settings file needs the owner's mobile number (ownerMobile) so approvals can be checked.");
+    }
+    cfg.shop.ownerMobile = shop.ownerMobile;
+    cfg.shop.mcaNumber = typeof shop.mcaNumber === "string" ? shop.mcaNumber : "";
+    if (d.approval && d.approval.expiryHours != null) {
+      var eh = num(d.approval.expiryHours);
+      if (eh == null || eh <= 0) return fail("The MCA settings file has an invalid approval expiry time.");
+      cfg.approval.expiryHours = eh;
+    }
+    if (d.usage && d.usage.monthlyMinuteCap != null) {
+      var cap = num(d.usage.monthlyMinuteCap);
+      if (cap == null || cap < 0) return fail("The MCA settings file has an invalid monthly minute cap.");
+      cfg.usage.monthlyMinuteCap = cap;
+    }
+    var est = d.estimate || {};
+    if (est.rangeUpliftPct != null) {
+      var up = num(est.rangeUpliftPct);
+      if (up == null || up < 0 || up > 200) return fail("The MCA settings file has an invalid estimate range percent.");
+      cfg.estimate.rangeUpliftPct = up;
+    }
+    if (est.taxMode != null) {
+      if (["parts", "all", "none"].indexOf(est.taxMode) < 0) return fail("The MCA settings file has an invalid tax setting. Use parts, all, or none.");
+      cfg.estimate.taxMode = est.taxMode;
+    }
+    if (est.roundTrip != null) cfg.estimate.roundTrip = est.roundTrip !== false;
+    if (est.defaultDiscount && typeof est.defaultDiscount === "object") {
+      var dv = num(est.defaultDiscount.value);
+      cfg.estimate.defaultDiscount = { type: est.defaultDiscount.type === "percent" ? "percent" : "amount", value: dv == null || dv < 0 ? 0 : dv };
+    }
+    if (est.applyExtraJobFees != null) cfg.estimate.applyExtraJobFees = est.applyExtraJobFees === true;
+    ["jobMatching", "vehicleTypeMatching"].forEach(function (k) {
+      if (d[k] && typeof d[k] === "object" && !Array.isArray(d[k])) {
+        Object.keys(d[k]).forEach(function (id) {
+          if (Array.isArray(d[k][id])) cfg[k][id] = d[k][id].filter(function (w) { return typeof w === "string" && w.trim(); });
+        });
+      }
+    });
+    return { ok: true, config: cfg };
+  }
+
+  function loadMcaConfig(input) {
+    var parsed = parseJson(input, "MCA settings file");
+    if (!parsed.ok) return parsed;
+    return validateMcaConfig(parsed.data);
+  }
+
+  M.loader = { loadPriceList: loadPriceList, loadMcaConfig: loadMcaConfig, DEFAULT_MCA_CONFIG: DEFAULT_MCA_CONFIG };
+  if (typeof module === "object" && module.exports) module.exports = M.loader;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+/* ---- src/pricing-engine.js ---- */
+/* Pro+ MCA v0.1.0 - deterministic pricing engine.
+ * Port of calculateTotals() from Mobile Auto Quote Pro v2.11.0, so an MCA estimate
+ * matches what the owner would get by tapping the same job in Pro.
+ * The AI never sets a price; only this code does. */
+(function (root) {
+  var M = root.MCAModules = root.MCAModules || {};
+  var U = M.util;
+
+  /* quote mirrors the Pro quote object fields used by calculateTotals. */
+  function calculateTotals(priceList, quote) {
+    var s = priceList.pricing;
+    var classes = s.vehicleClasses;
+    var vc = null;
+    for (var i = 0; i < classes.length; i++) if (classes[i].id === quote.classId) vc = classes[i];
+    if (!vc) vc = classes[0];
+    var laborRate = Math.round((Number(s.baseLaborRatePerHour) || 0) * (vc ? Number(vc.rateMultiplier) || 1 : 1) * 100) / 100;
+
+    var baseLaborHours = 0;
+    (quote.labor || []).forEach(function (item) { baseLaborHours += Math.max(0, Number(item.hours) || 0); });
+    var baseLaborTotal = baseLaborHours * laborRate;
+
+    var laborPctBoost = 0;
+    var flatSurcharges = 0;
+    (quote.activeMultipliers || []).forEach(function (mid) {
+      var m = null;
+      (s.conditionMultipliers || []).forEach(function (x) { if (x.id === mid) m = x; });
+      if (!m) return;
+      if (m.type === "labor_pct") laborPctBoost += Number(m.value) || 0;
+      else flatSurcharges += Number(m.value) || 0;
+    });
+    var conditionLaborAdd = baseLaborTotal * (laborPctBoost / 100);
+    var laborSubtotal = baseLaborTotal + conditionLaborAdd;
+
+    var partsSubtotal = 0;
+    (quote.parts || []).forEach(function (p) {
+      var qty = Math.max(0, Number(p.qty) || 0);
+      var cost = Math.max(0, Number(p.cost) || 0);
+      var markup = Math.max(0, Number(p.markup) || 0);
+      partsSubtotal += qty * cost * (1 + markup / 100);
+    });
+
+    var callout = Math.max(0, Number(quote.calloutFee) || 0);
+    var suppliesPct = Math.max(0, Number(quote.shopSuppliesPct) || 0);
+    var shopSupplies = (laborSubtotal + partsSubtotal) * (suppliesPct / 100);
+    var taxRate = Math.max(0, Number(s.salesTaxPct) || 0) / 100;
+    var taxAmount = 0;
+    if (quote.taxMode === "parts") taxAmount = partsSubtotal * taxRate;
+    else if (quote.taxMode === "all") taxAmount = (partsSubtotal + laborSubtotal + shopSupplies) * taxRate;
+
+    var miles = Math.max(0, Number(quote.driveMiles) || 0);
+    var roundTrip = quote.driveRoundTrip !== false;
+    var mpg = Math.max(0.1, Number(quote.driveMpg) || Number(s.defaultMpg) || 18);
+    var gasPrice = Math.max(0, Number(quote.driveGasPrice) || 0);
+    var tripMiles = miles * (roundTrip ? 2 : 1);
+    var drivingFee = miles > 0 ? Math.round(((tripMiles / mpg) * gasPrice) * 100) / 100 : 0;
+    var overrideRaw = quote.driveOverride;
+    var hasOverride = overrideRaw !== "" && overrideRaw != null && !isNaN(Number(overrideRaw));
+    if (hasOverride) drivingFee = Math.max(0, Math.round(Number(overrideRaw) * 100) / 100);
+
+    var subtotalBeforeDiscount = laborSubtotal + partsSubtotal + callout + flatSurcharges + shopSupplies + taxAmount + drivingFee;
+    var discountType = quote.discountType === "percent" ? "percent" : "amount";
+    var discountValue = Math.max(0, Number(quote.discountValue) || 0);
+    var discountAmount = discountType === "percent" ? subtotalBeforeDiscount * (discountValue / 100) : discountValue;
+    discountAmount = Math.round(Math.min(subtotalBeforeDiscount, discountAmount) * 100) / 100;
+    var grandTotal = Math.max(0, Math.round((subtotalBeforeDiscount - discountAmount) * 100) / 100);
+    return {
+      laborRate: laborRate, baseLaborHours: baseLaborHours, baseLaborTotal: baseLaborTotal,
+      conditionLaborAdd: conditionLaborAdd, laborSubtotal: laborSubtotal, partsSubtotal: partsSubtotal,
+      callout: callout, flatSurcharges: flatSurcharges, shopSupplies: shopSupplies, taxAmount: taxAmount,
+      drivingFee: drivingFee, subtotalBeforeDiscount: subtotalBeforeDiscount,
+      discountAmount: discountAmount, discountType: discountType, grandTotal: grandTotal,
+      vehicleClassId: vc ? vc.id : "", vehicleClassLabel: vc ? vc.label : ""
+    };
+  }
+
+  /* Build the Pro-style quote for one job, as if the owner tapped that job button. */
+  function quoteForJob(priceList, config, preset, classId, miles, extraFeeIds) {
+    var s = priceList.pricing;
+    var est = (config && config.estimate) || {};
+    var markup = Number(s.defaultPartsMarkupPct) || 0;
+    var disc = est.defaultDiscount || { type: "amount", value: 0 };
+    return {
+      classId: classId,
+      labor: [{ desc: preset.name, hours: Number(preset.hours) || 0 }],
+      parts: (preset.parts || []).map(function (pt) { return { name: pt.name, qty: pt.qty, cost: pt.cost, markup: markup }; }),
+      activeMultipliers: est.applyExtraJobFees ? (extraFeeIds || []) : [],
+      calloutFee: Number(s.mobileCalloutFee) || 0,
+      driveMiles: Math.max(0, Number(miles) || 0),
+      driveRoundTrip: est.roundTrip !== false,
+      driveMpg: Number(s.defaultMpg) || 18,
+      driveGasPrice: Number(s.defaultGasPricePerGallon) || 0,
+      driveOverride: "",
+      discountType: disc.type === "percent" ? "percent" : "amount",
+      discountValue: Number(disc.value) || 0,
+      shopSuppliesPct: Number(s.defaultShopSuppliesPct) || 0,
+      taxMode: est.taxMode || "parts"
+    };
+  }
+
+  function findPreset(priceList, jobId) {
+    var found = null;
+    priceList.presets.forEach(function (p) { if (p.id === jobId) found = p; });
+    return found;
+  }
+
+  /* Returns { matched:false } or a range with the breakdown for the low end. */
+  function estimate(priceList, config, opts) {
+    opts = opts || {};
+    var preset = findPreset(priceList, opts.jobId);
+    if (!preset) return { matched: false, reason: "No matching job on the price list." };
+    var uplift = Number((config.estimate || {}).rangeUpliftPct) || 0;
+    var classes = priceList.pricing.vehicleClasses;
+    var known = null;
+    classes.forEach(function (c) { if (c.id === opts.classId) known = c; });
+    var lowTotals, highBase, basis;
+    if (known) {
+      lowTotals = calculateTotals(priceList, quoteForJob(priceList, config, preset, known.id, opts.miles));
+      highBase = lowTotals.grandTotal;
+      basis = known.label;
+    } else {
+      var totalsByClass = classes.map(function (c) { return calculateTotals(priceList, quoteForJob(priceList, config, preset, c.id, opts.miles)); });
+      totalsByClass.sort(function (a, b) { return a.grandTotal - b.grandTotal; });
+      lowTotals = totalsByClass[0];
+      highBase = totalsByClass[totalsByClass.length - 1].grandTotal;
+      basis = "vehicle type not given";
+    }
+    var low = U.round2(lowTotals.grandTotal);
+    var high = U.round2(highBase * (1 + uplift / 100));
+    if (high < low) high = low;
+    return {
+      matched: true,
+      jobId: preset.id,
+      jobName: preset.name,
+      low: low,
+      high: high,
+      upliftPct: uplift,
+      vehicleBasis: basis,
+      vehicleKnown: !!known,
+      breakdown: lowTotals
+    };
+  }
+
+  M.pricing = { calculateTotals: calculateTotals, quoteForJob: quoteForJob, estimate: estimate, findPreset: findPreset };
+  if (typeof module === "object" && module.exports) module.exports = M.pricing;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+/* ---- src/matching.js ---- */
+/* Pro+ MCA v0.1.0 - deterministic keyword matching of the caller's words to a job
+ * and a vehicle type. Used by the simulated voice provider; a future Grok adapter may
+ * suggest a job ID, but the suggestion is checked against the price list here. */
+(function (root) {
+  var M = root.MCAModules = root.MCAModules || {};
+  var U = M.util;
+
+  function scoreKeywords(text, words) {
+    var score = 0;
+    (words || []).forEach(function (w) { if (U.hasPhrase(text, w)) score += String(w).indexOf(" ") >= 0 ? 2 : 1; });
+    return score;
+  }
+
+  /* Returns { jobId, jobName } or { jobId: null, reason } */
+  function matchJob(priceList, config, problemText) {
+    var text = String(problemText || "");
+    var best = null, bestScore = 0, tie = false;
+    priceList.presets.forEach(function (p) {
+      var words = (config.jobMatching && config.jobMatching[p.id]) ? config.jobMatching[p.id].slice() : [];
+      words.push(p.name);
+      var sc = scoreKeywords(text, words);
+      if (sc > bestScore) { best = p; bestScore = sc; tie = false; }
+      else if (sc > 0 && sc === bestScore) tie = true;
+    });
+    if (!best) return { jobId: null, reason: "No job on the price list matches what the caller described." };
+    if (tie) return { jobId: null, reason: "More than one job could match, so the owner should choose." };
+    return { jobId: best.id, jobName: best.name };
+  }
+
+  /* If the voice/reasoning adapter suggests a job, accept it only if it exists on the list. */
+  function verifySuggestedJob(priceList, suggestedId) {
+    var ok = false;
+    priceList.presets.forEach(function (p) { if (p.id === suggestedId) ok = true; });
+    return ok ? suggestedId : null;
+  }
+
+  function matchVehicleClass(priceList, config, vehicleText) {
+    var text = String(vehicleText || "");
+    var best = null, bestScore = 0, tie = false;
+    priceList.pricing.vehicleClasses.forEach(function (c) {
+      var words = (config.vehicleTypeMatching && config.vehicleTypeMatching[c.id]) ? config.vehicleTypeMatching[c.id].slice() : [];
+      words.push(c.label);
+      var sc = scoreKeywords(text, words);
+      if (sc > bestScore) { best = c; bestScore = sc; tie = false; }
+      else if (sc > 0 && sc === bestScore) tie = true;
+    });
+    if (!best || tie) return { classId: null };
+    return { classId: best.id, label: best.label };
+  }
+
+  /* Pull a one-way distance in miles out of what the caller said, e.g. "about 12 miles". */
+  function parseMiles(text) {
+    var t = String(text || "").toLowerCase();
+    var m = t.match(/(\d+(?:\.\d+)?)\s*(?:mi\b|mile|miles)/);
+    if (m) return Math.max(0, Number(m[1]));
+    var words = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, fifteen: 15, twenty: 20, thirty: 30 };
+    var w = t.match(/\b(one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty)\s+miles?\b/);
+    if (w) return words[w[1]];
+    return null;
+  }
+
+  M.matching = { matchJob: matchJob, matchVehicleClass: matchVehicleClass, parseMiles: parseMiles, verifySuggestedJob: verifySuggestedJob };
+  if (typeof module === "object" && module.exports) module.exports = M.matching;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+/* ---- src/templates.js ---- */
+/* Pro+ MCA v0.1.0 - everything MCA says and every text she sends.
+ * Calm, plain shop English. MCA never speaks a price on a call. */
+(function (root) {
+  var M = root.MCAModules = root.MCAModules || {};
+  var U = M.util;
+
+  var spoken = {
+    greeting: function (shop) {
+      return "Hi, thanks for calling " + shop + ". This is MCA, the shop's virtual assistant. " +
+        "This call is transcribed so the shop can follow up. " +
+        "Please choose one: say 1 for Emergency, 2 to Request a Quote, or 3 to Go to Voicemail.";
+    },
+    greetingRetry: function () {
+      return "Sorry, I didn't catch that. Please say 1 for Emergency, 2 to Request a Quote, or 3 to Go to Voicemail.";
+    },
+    greetingGaveUp: function () {
+      return "No problem. I'll take a message for the shop instead. Please tell me your name, and what you need.";
+    },
+    capVoicemail: function (shop) {
+      return "Hi, thanks for calling " + shop + ". This is MCA, the shop's virtual assistant. This call is transcribed so the shop can follow up. " +
+        "The shop can't come to the phone right now. Please leave your name and a short message, and the shop will call you back.";
+    },
+    emergencyIntro: function () {
+      return "I understand. If anyone is in danger, please hang up and call 911 now. " +
+        "Otherwise, I'll text the shop an urgent alert right away. Can I get your name?";
+    },
+    askLocationEmergency: function (name) { return "Thanks, " + U.firstName(name) + ". Where is the vehicle right now?"; },
+    askProblemEmergency: function () { return "Got it. What is going on with the vehicle?"; },
+    emergencyDone: function () {
+      return "Thank you. I've sent the shop an urgent alert with your details. If anyone is in danger, please call 911. Take care.";
+    },
+    quoteIntro: function () {
+      return "Sure, I can take down the details for a quote. The shop reviews every estimate before anything is sent to you. Can I get your name?";
+    },
+    askVehicle: function (name) { return "Thanks, " + U.firstName(name) + ". What is the year, make, and model of the vehicle? You can also tell me if it's a sedan, SUV, or truck."; },
+    askProblem: function () { return "And what is the vehicle doing, or what work do you need?"; },
+    askLocation: function () { return "Where is the vehicle located? If you know roughly how many miles it is from the shop, please tell me."; },
+    askConsent: function (phone) {
+      return "Thanks. Is it okay if " + "the shop texts an estimate to this number, " + U.formatPhone(phone) + "? Please say yes or no.";
+    },
+    consentRetry: function () { return "Sorry, I just need a yes or a no. Is it okay if the shop texts you an estimate?"; },
+    quoteDoneConsent: function () {
+      return "Thank you. The shop will review your request, and if you get a text, it will come from the shop after they approve it. Have a good day.";
+    },
+    quoteDoneNoConsent: function () {
+      return "No problem, we won't text you. I've passed your details to the shop, and they will call you back. Have a good day.";
+    },
+    voicemailIntro: function () { return "Sure. Please leave your name and a short message, and the shop will call you back."; },
+    voicemailDone: function () { return "Thank you. I've passed your message to the shop. Have a good day."; },
+    noAnswer: function () { return "I didn't hear anything, so I'll let you go. Please call back anytime. Goodbye."; }
+  };
+
+  function line(label, value) { return label + ": " + (value == null || value === "" ? "(not given)" : value); }
+
+  var sms = {
+    emergencyAlert: function (shop, r) {
+      return "URGENT - MCA emergency call for " + shop + "\n" +
+        line("Caller", (r.callerName || "") + " " + U.formatPhone(r.callerPhone)) + "\n" +
+        line("Location", r.location) + "\n" +
+        line("Problem", r.problem) + "\n" +
+        "MCA did not call you, so this alert won't loop back. Please call the customer. No price was discussed.";
+    },
+    ownerDraft: function (shop, q) {
+      var out = "MCA quote " + q.id + " for " + shop + "\n" +
+        line("Caller", (q.callerName || "") + " " + U.formatPhone(q.callerPhone)) + "\n" +
+        line("Vehicle", q.vehicle) + "\n" +
+        line("Problem", q.problem) + "\n" +
+        line("Location", q.location + (q.miles != null ? " (" + q.miles + " mi one way)" : " (miles not given)")) + "\n";
+      if (q.matched) {
+        out += line("Job matched", q.jobName + (q.vehicleKnown ? "" : ", vehicle type not given")) + "\n" +
+          "Draft estimate: " + U.priceText(q.priceLow, q.priceHigh) + "\n";
+      } else {
+        out += "No job on your price list matched, so there is no draft price.\n";
+      }
+      out += "Reply YES " + q.id + " to send, EDIT " + q.id + " 350 or EDIT " + q.id + " 350-400 to change, or CALL " + q.id + " to handle it yourself.";
+      if (!q.matched) out = out.replace("Reply YES " + q.id + " to send, ", "Reply ");
+      return out;
+    },
+    ownerNoConsent: function (shop, r) {
+      return "MCA quote request for " + shop + " - CALL BACK (customer said no to texts)\n" +
+        line("Caller", (r.callerName || "") + " " + U.formatPhone(r.callerPhone)) + "\n" +
+        line("Vehicle", r.vehicle) + "\n" +
+        line("Problem", r.problem) + "\n" +
+        line("Location", r.location) + "\n" +
+        "Please call the customer. Nothing will be texted to them.";
+    },
+    ownerVoicemail: function (shop, r, reason) {
+      return "MCA voicemail for " + shop + (reason === "cap" ? " (monthly MCA minutes used up)" : "") + "\n" +
+        line("From", U.formatPhone(r.callerPhone)) + "\n" +
+        line("Message", r.message);
+    },
+    ownerEdited: function (q) {
+      return "Quote " + q.id + " changed to " + U.priceText(q.priceLow, q.priceHigh) + ". Reply YES " + q.id + " to send it, EDIT " + q.id + " to change it again, or CALL " + q.id + ".";
+    },
+    ownerSent: function (q) {
+      return "Quote " + q.id + " sent to " + (q.callerName || "the customer") + " at " + U.formatPhone(q.callerPhone) + ": " + U.priceText(q.priceLow, q.priceHigh) + ".";
+    },
+    ownerAlreadySent: function (q) {
+      return "Quote " + q.id + " was already sent. Nothing was sent again.";
+    },
+    ownerCall: function (q) {
+      return "Quote " + q.id + ": nothing was sent. Call " + (q.callerName || "the customer") + " at " + U.formatPhone(q.callerPhone) + ".";
+    },
+    ownerClosed: function (q) {
+      return "Quote " + q.id + " is closed (" + q.statusText + "). Nothing was sent.";
+    },
+    ownerExpired: function (q) {
+      return "Quote " + q.id + " expired without approval, so nothing was sent. Call " + (q.callerName || "the customer") + " at " + U.formatPhone(q.callerPhone) + " if you still want to follow up.";
+    },
+    ownerNoPrice: function (q) {
+      return "Quote " + q.id + " has no draft price. Reply EDIT " + q.id + " 350 or EDIT " + q.id + " 350-400 to set one, or CALL " + q.id + ".";
+    },
+    ownerBadEdit: function (q) {
+      return "I couldn't read that price. Reply EDIT " + q.id + " 350 or EDIT " + q.id + " 350-400.";
+    },
+    ownerOptedOut: function (q) {
+      return "Quote " + q.id + " was not sent because the customer replied STOP to texts. Call them at " + U.formatPhone(q.callerPhone) + " instead.";
+    },
+    ownerWhich: function (ids) {
+      return "You have more than one quote waiting (" + ids.join(", ") + "). Please include the quote ID, for example YES " + ids[0] + ".";
+    },
+    ownerUnknownId: function (id, ids) {
+      return "I couldn't find quote " + id + "." + (ids.length ? " Waiting: " + ids.join(", ") + "." : " No quotes are waiting.");
+    },
+    ownerNothingPending: function () { return "No quotes are waiting for approval right now."; },
+    ownerNotOwner: function () { return "Sorry, only the shop owner's phone can approve quotes. Nothing was sent."; },
+    ownerHelp: function () {
+      return "MCA help: reply YES Q1 to send a quote, EDIT Q1 350 or EDIT Q1 350-400 to change the price, or CALL Q1 to handle it yourself. Use the quote ID shown in the draft.";
+    },
+    customerEstimate: function (shop, shopPhone, q) {
+      return shop + ": Hi " + U.firstName(q.callerName) + ", here is your estimate" + (q.vehicle ? " for your " + q.vehicle : "") +
+        (q.jobName ? " (" + q.jobName + ")" : "") + ": " + U.priceText(q.priceLow, q.priceHigh) +
+        ". This is a quick estimate, not a final invoice." + (shopPhone ? " Questions? Call " + shopPhone + "." : "") +
+        " Reply STOP to opt out.";
+    },
+    customerStop: function (shop) { return shop + ": You're unsubscribed and won't get more texts from this number. Reply START to resubscribe."; },
+    customerStart: function (shop) { return shop + ": You're resubscribed to texts from this number. Reply STOP to opt out."; },
+    customerHelp: function (shop, shopPhone) { return shop + ": This number sends estimates approved by the shop." + (shopPhone ? " Questions? Call " + shopPhone + "." : "") + " Reply STOP to opt out."; },
+    customerUnknown: function (shop, shopPhone) { return shop + ": Thanks for your message. The shop will read it." + (shopPhone ? " To talk to the shop, call " + shopPhone + "." : "") + " Reply STOP to opt out."; }
+  };
+
+  M.templates = { spoken: spoken, sms: sms };
+  if (typeof module === "object" && module.exports) module.exports = M.templates;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+/* ---- src/storage.js ---- */
+/* Pro+ MCA v0.1.0 - storage. Keeps calls, quotes, texts, opt-outs and usage.
+ * Node: one local JSON file. Browser simulator: localStorage, falling back to memory. */
+(function (root) {
+  var M = root.MCAModules = root.MCAModules || {};
+
+  function emptyState() {
+    return {
+      version: "0.1.0",
+      nextQuoteSeq: 1,
+      nextRecordSeq: 1,
+      nextMessageSeq: 1,
+      calls: [],
+      quotes: [],
+      messages: [],
+      optOuts: {},
+      usage: {},
+      activeCall: null
+    };
+  }
+
+  function normalize(s) {
+    var base = emptyState();
+    if (!s || typeof s !== "object") return base;
+    Object.keys(base).forEach(function (k) { if (s[k] == null) s[k] = base[k]; });
+    return s;
+  }
+
+  function MemoryStorage(initial) {
+    this.state = normalize(initial || null);
+  }
+  MemoryStorage.prototype.load = function () { return this.state; };
+  MemoryStorage.prototype.save = function (s) { this.state = s; };
+  MemoryStorage.prototype.clear = function () { this.state = emptyState(); return this.state; };
+
+  function BrowserStorage(key) {
+    this.key = key || "proplusMcaSim_v0_1_0";
+    this.memory = null;
+  }
+  BrowserStorage.prototype.load = function () {
+    if (this.memory) return this.memory;
+    try {
+      var raw = root.localStorage && root.localStorage.getItem(this.key);
+      return normalize(raw ? JSON.parse(raw) : null);
+    } catch (e) { return emptyState(); }
+  };
+  BrowserStorage.prototype.save = function (s) {
+    this.memory = s;
+    try { if (root.localStorage) root.localStorage.setItem(this.key, JSON.stringify(s)); } catch (e) { /* private mode: keep in memory */ }
+  };
+  BrowserStorage.prototype.clear = function () {
+    this.memory = null;
+    try { if (root.localStorage) root.localStorage.removeItem(this.key); } catch (e) {}
+    return emptyState();
+  };
+
+  M.storage = { emptyState: emptyState, MemoryStorage: MemoryStorage, BrowserStorage: BrowserStorage };
+
+  if (typeof module === "object" && module.exports) {
+    var fs = require("fs");
+    var path = require("path");
+    function FileStorage(filePath) { this.filePath = filePath; }
+    FileStorage.prototype.load = function () {
+      try { return normalize(JSON.parse(fs.readFileSync(this.filePath, "utf8"))); }
+      catch (e) { return emptyState(); }
+    };
+    FileStorage.prototype.save = function (s) {
+      fs.mkdirSync(path.dirname(this.filePath), { recursive: true });
+      var tmp = this.filePath + ".tmp";
+      fs.writeFileSync(tmp, JSON.stringify(s, null, 2));
+      fs.renameSync(tmp, this.filePath);
+    };
+    FileStorage.prototype.clear = function () { var s = emptyState(); this.save(s); return s; };
+    M.storage.FileStorage = FileStorage;
+    module.exports = M.storage;
+  }
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+/* ---- src/usage-cap.js ---- */
+/* Pro+ MCA v0.1.0 - monthly usage cap. */
+(function (root) {
+  var M = root.MCAModules = root.MCAModules || {};
+  var U = M.util;
+
+  function used(state, nowMs) { return Number(state.usage[U.monthKey(nowMs)]) || 0; }
+  function cap(config) { return Math.max(0, Number(config.usage.monthlyMinuteCap) || 0); }
+  function isCapped(state, config, nowMs) { return used(state, nowMs) >= cap(config); }
+  function add(state, nowMs, minutes) {
+    var k = U.monthKey(nowMs);
+    state.usage[k] = Math.round(((Number(state.usage[k]) || 0) + Math.max(0, Number(minutes) || 0)) * 100) / 100;
+    return state.usage[k];
+  }
+  function summary(state, config, nowMs) {
+    var u = used(state, nowMs);
+    return { month: U.monthKey(nowMs), usedMinutes: u, capMinutes: cap(config), remainingMinutes: Math.max(0, Math.round((cap(config) - u) * 100) / 100), capped: u >= cap(config) };
+  }
+
+  M.usage = { used: used, cap: cap, isCapped: isCapped, add: add, summary: summary };
+  if (typeof module === "object" && module.exports) module.exports = M.usage;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+/* ---- src/exporter.js ---- */
+/* Pro+ MCA v0.1.0 - CSV and JSON export of call records. */
+(function (root) {
+  var M = root.MCAModules = root.MCAModules || {};
+  var U = M.util;
+
+  var COLUMNS = [
+    "record_id", "record_type", "started_at", "ended_at", "caller_phone", "caller_name", "menu_choice",
+    "vehicle", "vehicle_type", "problem", "location", "distance_miles", "sms_consent", "message",
+    "job_matched", "estimate_low", "estimate_high", "final_price_low", "final_price_high", "price_edited",
+    "quote_id", "status", "owner_action", "customer_price_sent", "customer_price_sent_at",
+    "call_minutes", "notes"
+  ];
+
+  /* Formula-injection protection: text starting with = + - @ tab or CR gets a leading apostrophe.
+   * Plain numbers (including negative) are left alone. */
+  function safeCell(v) {
+    if (v == null) return "";
+    if (typeof v === "number") return String(v);
+    if (typeof v === "boolean") return v ? "yes" : "no";
+    var s = String(v);
+    if (/^[\t\r]/.test(s) || /^\s*[=+\-@]/.test(s)) {
+      if (!/^\s*-?\d+(\.\d+)?\s*$/.test(s)) s = "'" + s;
+    }
+    return s;
+  }
+
+  function csvCell(v) {
+    var s = safeCell(v);
+    if (/[",\r\n]/.test(s) || /^\s|\s$/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function yn(v) { return v == null ? "" : (v ? "yes" : "no"); }
+
+  function records(state) {
+    var quotesById = {};
+    state.quotes.forEach(function (q) { quotesById[q.id] = q; });
+    return state.calls.map(function (c) {
+      var q = c.quoteId ? quotesById[c.quoteId] : null;
+      return {
+        record_id: c.recordId,
+        record_type: c.recordType,
+        started_at: c.startedAt ? U.localStamp(c.startedAt) : "",
+        ended_at: c.endedAt ? U.localStamp(c.endedAt) : "",
+        caller_phone: U.formatPhone(c.callerPhone),
+        caller_name: c.callerName || "",
+        menu_choice: c.menuChoice || "",
+        vehicle: c.vehicle || "",
+        vehicle_type: c.vehicleType || "",
+        problem: c.problem || "",
+        location: c.location || "",
+        distance_miles: c.miles == null ? "" : c.miles,
+        sms_consent: yn(c.smsConsent),
+        message: c.message || "",
+        job_matched: q ? (q.jobName || "") : "",
+        estimate_low: q && q.draftLow != null ? q.draftLow : "",
+        estimate_high: q && q.draftHigh != null ? q.draftHigh : "",
+        final_price_low: q && q.priceLow != null ? q.priceLow : "",
+        final_price_high: q && q.priceHigh != null ? q.priceHigh : "",
+        price_edited: q ? yn(q.edited) : "",
+        quote_id: q ? q.id : "",
+        status: q ? q.status : (c.status || ""),
+        owner_action: q ? (q.ownerAction || "") : "",
+        customer_price_sent: q ? yn(q.customerPriceSent) : "no",
+        customer_price_sent_at: q && q.customerPriceSentAt ? U.localStamp(q.customerPriceSentAt) : "",
+        call_minutes: c.minutes == null ? "" : c.minutes,
+        notes: c.notes || ""
+      };
+    });
+  }
+
+  function toCsv(state) {
+    var rows = [COLUMNS.join(",")];
+    records(state).forEach(function (r) {
+      rows.push(COLUMNS.map(function (k) { return csvCell(r[k]); }).join(","));
+    });
+    return "\uFEFF" + rows.join("\r\n") + "\r\n";
+  }
+
+  function toJson(state) {
+    return JSON.stringify({ export: "proplus-mca-call-records", version: "0.1.0", exportedAt: new Date().toISOString(), columns: COLUMNS, records: records(state) }, null, 2);
+  }
+
+  M.exporter = { COLUMNS: COLUMNS, records: records, toCsv: toCsv, toJson: toJson, safeCell: safeCell };
+  if (typeof module === "object" && module.exports) module.exports = M.exporter;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+/* ---- src/providers/providers.js ---- */
+/* Pro+ MCA v0.1.0 - provider interfaces and SIMULATED implementations.
+ *
+ * Two swappable interfaces keep the framework independent of any vendor:
+ *
+ * 1) TelephonySmsProvider (future: Twilio Voice + Programmable SMS)
+ *    - sendSms({ to, body, kind, from })  -> delivers one text. kind is one of
+ *      "owner_alert", "owner_draft", "owner_notice", "customer_estimate", "customer_notice".
+ *    - The call audio itself arrives as events from the provider (call started, caller said X,
+ *      call ended). In v0.1.0 the simulator and tests play that role.
+ *
+ * 2) VoiceReasoningProvider (future: xAI Grok Voice / Reasoning APIs)
+ *    - understandMenuChoice(text) -> "emergency" | "quote" | "voicemail" | null
+ *    - understandYesNo(text)      -> true | false | null
+ *    - suggestJob(problemText)    -> job ID from the price list, or null
+ *    The provider only interprets words. It never decides or speaks a price.
+ *
+ * v0.1.0 ships simulated providers only. Nothing here opens a network connection. */
+(function (root) {
+  var M = root.MCAModules = root.MCAModules || {};
+  var U = M.util;
+
+  /* ---------- Simulated telephony / SMS ---------- */
+  function SimulatedTelephonyProvider(opts) {
+    opts = opts || {};
+    this.name = "simulated";
+    this.log = [];
+    this.seq = 0;
+    this.clock = opts.clock || function () { return Date.now(); };
+    this.onMessage = opts.onMessage || null;
+  }
+  SimulatedTelephonyProvider.prototype.sendSms = function (msg) {
+    this.seq += 1;
+    var entry = {
+      seq: this.seq,
+      at: this.clock(),
+      to: U.formatPhone(msg.to),
+      from: msg.from ? U.formatPhone(msg.from) : "",
+      kind: msg.kind || "notice",
+      body: String(msg.body || ""),
+      simulated: true
+    };
+    this.log.push(entry);
+    if (this.onMessage) this.onMessage(entry);
+    return { ok: true, id: "sim_" + entry.seq };
+  };
+
+  /* ---------- Simulated voice / reasoning ---------- */
+  function SimulatedVoiceProvider() { this.name = "simulated"; }
+  SimulatedVoiceProvider.prototype.understandMenuChoice = function (text) {
+    var t = String(text || "").toLowerCase().replace(/[^a-z0-9' ]/g, " ").replace(/\s+/g, " ").trim();
+    if (!t) return null;
+    if (/^(1|one|press 1|option 1)$/.test(t) || /\bemergency\b|\burgent\b|\bstranded\b/.test(t)) return "emergency";
+    if (/^(2|two|press 2|option 2)$/.test(t) || /\bquote\b|\bestimate\b|\bprice\b|\bcost\b|how much/.test(t)) return "quote";
+    if (/^(3|three|press 3|option 3)$/.test(t) || /\bvoicemail\b|\bvoice mail\b|leave a message|\bmessage\b/.test(t)) return "voicemail";
+    return null;
+  };
+  SimulatedVoiceProvider.prototype.understandYesNo = function (text) {
+    var t = String(text || "").toLowerCase().replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim();
+    if (!t) return null;
+    if (/\b(no|nope|nah|don't|dont|do not|not okay|rather not|please don't|call me)\b/.test(t) && !/\bno problem\b/.test(t)) return false;
+    if (/^(y|yes|yeah|yep|yup|sure|ok|okay|fine|please do|go ahead|that's fine|thats fine|of course)\b/.test(t) || /\b(yes|yeah|sure|okay|ok)\b/.test(t)) return true;
+    return null;
+  };
+  SimulatedVoiceProvider.prototype.suggestJob = function (problemText, priceList, config) {
+    return M.matching.matchJob(priceList, config, problemText).jobId;
+  };
+
+  /* ---------- Placeholders for the real adapters (NOT IMPLEMENTED in v0.1.0) ----------
+   * TwilioTelephonyAdapter would:
+   *   - receive Twilio Voice webhooks for forwarded missed calls and open a Media Stream,
+   *   - receive inbound SMS webhooks (owner replies, STOP/START/HELP) after checking the
+   *     X-Twilio-Signature header,
+   *   - send SMS through the Twilio REST API from the shop's registered number.
+   * GrokVoiceReasoningAdapter would:
+   *   - stream call audio to the Grok Voice API and return transcripts,
+   *   - use Grok reasoning only to understand the caller's words and suggest a job ID.
+   * Both need credentials kept on a server, A2P 10DLC registration, and founder approval
+   * before any paid service is connected. Creating them here always fails on purpose. */
+  function notConnected(name) {
+    return function () {
+      throw new Error(name + " is a placeholder in Pro+ MCA v0.1.0. No live service is connected.");
+    };
+  }
+  var TwilioTelephonyAdapterPlaceholder = notConnected("TwilioTelephonyAdapter");
+  var GrokVoiceReasoningAdapterPlaceholder = notConnected("GrokVoiceReasoningAdapter");
+
+  M.providers = {
+    SimulatedTelephonyProvider: SimulatedTelephonyProvider,
+    SimulatedVoiceProvider: SimulatedVoiceProvider,
+    TwilioTelephonyAdapterPlaceholder: TwilioTelephonyAdapterPlaceholder,
+    GrokVoiceReasoningAdapterPlaceholder: GrokVoiceReasoningAdapterPlaceholder
+  };
+  if (typeof module === "object" && module.exports) module.exports = M.providers;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+/* ---- src/approval-gate.js ---- */
+/* Pro+ MCA v0.1.0 - Human-in-the-Loop approval gate.
+ * This is the ONLY code path that can text a price to a customer.
+ * Rules enforced here:
+ *  - only the owner's mobile number can approve, edit, or close a quote;
+ *  - a quote must be pending (not sent, closed, or expired);
+ *  - YES sends once; a second YES never sends again;
+ *  - EDIT changes the price and asks for YES; it never sends;
+ *  - CALL closes the quote and sends nothing to the customer;
+ *  - a customer who replied STOP is never texted;
+ *  - quotes with no matched price need an EDIT before YES can send. */
+(function (root) {
+  var M = root.MCAModules = root.MCAModules || {};
+  var U = M.util;
+  var T = M.templates.sms;
+
+  var GATE_TOKEN = {}; // private: only this module can mark a customer price text
+
+  /* Wraps a telephony provider so a "customer_estimate" text is refused unless it
+   * carries the gate's private token. Any other code that tries to send a price fails. */
+  function guardTelephony(provider) {
+    return {
+      name: provider.name,
+      sendSms: function (msg) {
+        if (msg && msg.kind === "customer_estimate" && msg.__gateToken !== GATE_TOKEN) {
+          throw new Error("Blocked: a customer price text can only be sent by the owner approval gate.");
+        }
+        var copy = {};
+        Object.keys(msg).forEach(function (k) { if (k !== "__gateToken") copy[k] = msg[k]; });
+        return provider.sendSms(copy);
+      }
+    };
+  }
+
+  function statusText(q) {
+    return {
+      pending: "waiting for your approval",
+      sent: "already sent",
+      closed_call: "you chose to call the customer",
+      expired: "expired",
+      blocked_opt_out: "not sent, customer opted out",
+      no_consent: "customer declined texts"
+    }[q.status] || q.status;
+  }
+
+  function createGate(ctx) {
+    // ctx: { state(), priceList(), config(), telephony, clock(), save(), addNote(quote, text) }
+    function now() { return ctx.clock(); }
+
+    function pendingQuotes() {
+      return ctx.state().quotes.filter(function (q) { return q.status === "pending"; });
+    }
+
+    function expirePending() {
+      var changed = [];
+      ctx.state().quotes.forEach(function (q) {
+        if (q.status === "pending" && now() >= q.expiresAt) {
+          q.status = "expired";
+          q.closedAt = now();
+          q.statusText = statusText(q);
+          changed.push(q);
+        }
+      });
+      if (changed.length) ctx.save();
+      return changed;
+    }
+
+    function ownerOut(body, kind) {
+      ctx.telephony.sendSms({ to: ctx.config().shop.ownerMobile, from: ctx.config().shop.mcaNumber, body: body, kind: kind || "owner_notice" });
+    }
+
+    function isOptedOut(phone) {
+      return !!ctx.state().optOuts[U.normalizePhone(phone)];
+    }
+
+    function parsePrice(text) {
+      var t = String(text || "").replace(/[$,]/g, " ").replace(/\bto\b/gi, "-").replace(/\s*-\s*/g, "-").trim();
+      var m = t.match(/^(\d+(?:\.\d{1,2})?)(?:-(\d+(?:\.\d{1,2})?))?$/);
+      if (!m) return null;
+      var low = U.round2(Number(m[1]));
+      var high = m[2] != null ? U.round2(Number(m[2])) : low;
+      if (!(low > 0) || !(high > 0)) return null;
+      if (high < low) { var tmp = low; low = high; high = tmp; }
+      if (high > 1000000) return null;
+      return { low: low, high: high };
+    }
+
+    function parseCommand(text) {
+      var t = String(text || "").trim();
+      var m = t.match(/^(yes|y|send|approve|edit|change|call|help|\?)\b[\s,.:!]*(.*)$/i);
+      if (!m) return { cmd: "unknown", rest: t };
+      var word = m[1].toLowerCase();
+      var cmd = { y: "yes", send: "yes", approve: "yes", change: "edit", "?": "help" }[word] || word;
+      var rest = m[2].trim();
+      var id = null;
+      var idm = rest.match(/^#?q\s*-?\s*(\d+)\b/i);
+      if (idm) { id = "Q" + Number(idm[1]); rest = rest.slice(idm[0].length).trim(); }
+      return { cmd: cmd, id: id, rest: rest };
+    }
+
+    function findQuote(id) {
+      var found = null;
+      ctx.state().quotes.forEach(function (q) { if (q.id === id) found = q; });
+      return found;
+    }
+
+    /* The single send function. Not exported. */
+    function sendApprovedPrice(q) {
+      var shop = ctx.priceList().business;
+      ctx.telephony.sendSms({
+        to: q.callerPhone,
+        from: ctx.config().shop.mcaNumber,
+        body: T.customerEstimate(shop.name, shop.phone, q),
+        kind: "customer_estimate",
+        __gateToken: GATE_TOKEN
+      });
+      q.status = "sent";
+      q.customerPriceSent = true;
+      q.customerPriceSentAt = now();
+      q.closedAt = now();
+      q.statusText = statusText(q);
+    }
+
+    function handleOwnerReply(from, text) {
+      expirePending();
+      if (!U.samePhone(from, ctx.config().shop.ownerMobile)) {
+        // Do not answer strangers with quote details.
+        ctx.logEvent && ctx.logEvent("owner_reply_rejected", { from: U.formatPhone(from), text: U.clean(text, 200) });
+        return { ok: false, reason: "not_owner", reply: T.ownerNotOwner() };
+      }
+      var p = parseCommand(text);
+      if (p.cmd === "help") { ownerOut(T.ownerHelp()); return { ok: true, action: "help" }; }
+      if (["yes", "edit", "call"].indexOf(p.cmd) < 0) { ownerOut(T.ownerHelp()); return { ok: false, reason: "unknown_reply" }; }
+
+      var q = null;
+      var pend = pendingQuotes();
+      if (p.id) {
+        q = findQuote(p.id);
+        if (!q) { ownerOut(T.ownerUnknownId(p.id, pend.map(function (x) { return x.id; }))); return { ok: false, reason: "unknown_id" }; }
+      } else {
+        if (pend.length === 1) q = pend[0];
+        else if (pend.length > 1) { ownerOut(T.ownerWhich(pend.map(function (x) { return x.id; }))); return { ok: false, reason: "need_id" }; }
+        else {
+          // Nothing pending: if the reply names no ID and exactly one quote exists, report its state; otherwise say none waiting.
+          var all = ctx.state().quotes;
+          if (all.length === 1) q = all[0];
+          else { ownerOut(T.ownerNothingPending()); return { ok: false, reason: "none_pending" }; }
+        }
+      }
+
+      if (q.status !== "pending") {
+        if (p.cmd === "yes" && q.status === "sent") { ownerOut(T.ownerAlreadySent(q)); return { ok: false, reason: "already_sent", quoteId: q.id }; }
+        if (q.status === "expired") { ownerOut(T.ownerExpired(q)); return { ok: false, reason: "expired", quoteId: q.id }; }
+        q.statusText = statusText(q);
+        ownerOut(T.ownerClosed(q));
+        return { ok: false, reason: "closed", quoteId: q.id };
+      }
+
+      if (p.cmd === "edit") {
+        var price = parsePrice(p.rest);
+        if (!price) { ownerOut(T.ownerBadEdit(q)); return { ok: false, reason: "bad_edit", quoteId: q.id }; }
+        q.priceLow = price.low;
+        q.priceHigh = price.high;
+        q.edited = true;
+        q.ownerAction = "EDIT";
+        q.history.push({ at: now(), action: "EDIT", price: U.priceText(price.low, price.high) });
+        ctx.save();
+        ownerOut(T.ownerEdited(q));
+        return { ok: true, action: "edit", quoteId: q.id };
+      }
+
+      if (p.cmd === "call") {
+        q.status = "closed_call";
+        q.ownerAction = "CALL";
+        q.closedAt = now();
+        q.statusText = statusText(q);
+        q.history.push({ at: now(), action: "CALL" });
+        ctx.save();
+        ownerOut(T.ownerCall(q));
+        return { ok: true, action: "call", quoteId: q.id };
+      }
+
+      // YES
+      if (q.priceLow == null) { ownerOut(T.ownerNoPrice(q)); return { ok: false, reason: "no_price", quoteId: q.id }; }
+      if (!q.smsConsent) { ownerOut(T.ownerClosed(q)); return { ok: false, reason: "no_consent", quoteId: q.id }; }
+      if (isOptedOut(q.callerPhone)) {
+        q.status = "blocked_opt_out";
+        q.closedAt = now();
+        q.statusText = statusText(q);
+        q.history.push({ at: now(), action: "YES blocked: customer opted out" });
+        ctx.save();
+        ownerOut(T.ownerOptedOut(q));
+        return { ok: false, reason: "opted_out", quoteId: q.id };
+      }
+      q.ownerAction = q.edited ? "EDIT, YES" : "YES";
+      q.history.push({ at: now(), action: "YES" });
+      sendApprovedPrice(q);
+      ctx.save();
+      ownerOut(T.ownerSent(q));
+      return { ok: true, action: "sent", quoteId: q.id };
+    }
+
+    return { handleOwnerReply: handleOwnerReply, expirePending: expirePending, pendingQuotes: pendingQuotes, isOptedOut: isOptedOut, parsePrice: parsePrice, statusText: statusText };
+  }
+
+  M.approval = { createGate: createGate, guardTelephony: guardTelephony };
+  if (typeof module === "object" && module.exports) module.exports = M.approval;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+/* ---- src/call-flow.js ---- */
+/* Pro+ MCA v0.1.0 - call flow state machine and the MCA application object.
+ *
+ * Call states:
+ *   menu -> emergency_name -> emergency_location -> emergency_problem -> done
+ *   menu -> quote_name -> quote_vehicle -> quote_problem -> quote_location -> quote_consent -> done
+ *   menu -> voicemail_message -> done
+ *   menu (no clear choice twice) -> voicemail_message
+ *   capped at start -> voicemail_message (cap fallback) */
+(function (root) {
+  var M = root.MCAModules = root.MCAModules || {};
+  var U = M.util;
+  var S = M.templates.spoken;
+  var T = M.templates.sms;
+
+  function createMCA(options) {
+    options = options || {};
+    var clock = options.clock || function () { return Date.now(); };
+    var store = options.storage || new M.storage.MemoryStorage();
+    var state = store.load();
+    var priceList = options.priceList;
+    var config = options.config;
+    if (!priceList || !config) throw new Error("createMCA needs a loaded price list and MCA config.");
+    var rawTelephony = options.telephony || new M.providers.SimulatedTelephonyProvider({ clock: clock });
+    var telephony = M.approval.guardTelephony(rawTelephony);
+    var voice = options.voice || new M.providers.SimulatedVoiceProvider();
+    var events = [];
+
+    function save() { store.save(state); }
+    function shopName() { return priceList.business.name; }
+
+    var gate = M.approval.createGate({
+      state: function () { return state; },
+      priceList: function () { return priceList; },
+      config: function () { return config; },
+      telephony: telephony,
+      clock: clock,
+      save: save,
+      logEvent: function (type, data) { events.push({ at: clock(), type: type, data: data }); }
+    });
+
+    function ownerText(body, kind) {
+      telephony.sendSms({ to: config.shop.ownerMobile, from: config.shop.mcaNumber, body: body, kind: kind || "owner_notice" });
+    }
+
+    function say(call, text) { call.transcript.push({ who: "MCA", text: text }); }
+    function heard(call, text) { call.transcript.push({ who: "Caller", text: text }); }
+
+    function newRecord(call) {
+      var rec = {
+        recordId: "R" + state.nextRecordSeq++,
+        recordType: call.recordType,
+        startedAt: call.startedAt,
+        endedAt: call.endedAt,
+        callerPhone: call.callerPhone,
+        callerName: call.callerName || "",
+        menuChoice: call.menuChoice || "",
+        vehicle: call.vehicle || "",
+        vehicleType: call.vehicleType || "",
+        problem: call.problem || "",
+        location: call.location || "",
+        miles: call.miles == null ? null : call.miles,
+        smsConsent: call.smsConsent == null ? null : call.smsConsent,
+        message: call.message || "",
+        quoteId: call.quoteId || null,
+        status: call.status || "",
+        minutes: call.minutes,
+        notes: call.notes || ""
+      };
+      state.calls.push(rec);
+      return rec;
+    }
+
+    function finishCall(call, minutes) {
+      call.endedAt = clock();
+      var mins = Number(minutes);
+      if (!isFinite(mins) || mins < 0) mins = Number(call.plannedMinutes) || 3;
+      call.minutes = Math.round(mins * 100) / 100;
+      M.usage.add(state, call.startedAt, call.minutes);
+      call.done = true;
+      lastCall = call;
+      state.activeCall = null;
+    }
+
+    /* ---------- start ---------- */
+    function startCall(opts) {
+      opts = opts || {};
+      gate.expirePending();
+      lastCall = null;
+      if (state.activeCall && !state.activeCall.done) {
+        // A previous simulated call was left open; close it as hung up.
+        hangUp();
+      }
+      var capped = M.usage.isCapped(state, config, clock());
+      var call = {
+        callerPhone: U.normalizePhone(opts.callerPhone) || "5550100000",
+        startedAt: clock(),
+        plannedMinutes: opts.minutes == null ? 3 : Number(opts.minutes),
+        transcript: [],
+        retries: 0,
+        capped: capped,
+        done: false
+      };
+      if (capped) {
+        call.state = "voicemail_message";
+        call.menuChoice = "voicemail_cap_fallback";
+        call.recordType = "voicemail_cap_fallback";
+        say(call, S.capVoicemail(shopName()));
+      } else {
+        call.state = "menu";
+        say(call, S.greeting(shopName()));
+      }
+      state.activeCall = call;
+      save();
+      return snapshot();
+    }
+
+    var lastCall = null;
+    function snapshot() {
+      var c = state.activeCall || lastCall;
+      return {
+        active: !!(c && !c.done),
+        state: c ? c.state : null,
+        prompt: c && c.transcript.length ? c.transcript[c.transcript.length - 1].text : "",
+        transcript: c ? c.transcript.slice() : [],
+        capped: c ? !!c.capped : false
+      };
+    }
+
+    /* ---------- caller input ---------- */
+    function callerSays(text, opts) {
+      opts = opts || {};
+      var call = state.activeCall;
+      if (!call || call.done) return { active: false, error: "No call is in progress. Start a call first." };
+      var input = U.clean(text, 500);
+      heard(call, input);
+      if (!input) {
+        say(call, "Sorry, I didn't catch that. " + reprompt(call));
+        save();
+        return snapshot();
+      }
+      switch (call.state) {
+        case "menu": return onMenu(call, input);
+        case "emergency_name": call.callerName = input; call.state = "emergency_location"; say(call, S.askLocationEmergency(input)); break;
+        case "emergency_location": call.location = input; call.state = "emergency_problem"; say(call, S.askProblemEmergency()); break;
+        case "emergency_problem": call.problem = input; return finishEmergency(call, opts);
+        case "quote_name": call.callerName = input; call.state = "quote_vehicle"; say(call, S.askVehicle(input)); break;
+        case "quote_vehicle": {
+          call.vehicle = input;
+          var vt = M.matching.matchVehicleClass(priceList, config, input);
+          call.classId = vt.classId;
+          call.vehicleType = vt.label || "";
+          call.state = "quote_problem"; say(call, S.askProblem()); break;
+        }
+        case "quote_problem": call.problem = input; call.state = "quote_location"; say(call, S.askLocation()); break;
+        case "quote_location":
+          call.location = input;
+          call.miles = M.matching.parseMiles(input);
+          call.state = "quote_consent"; say(call, S.askConsent(call.callerPhone)); break;
+        case "quote_consent": return onConsent(call, input, opts);
+        case "voicemail_message": call.message = input; return finishVoicemail(call, opts);
+        default: break;
+      }
+      save();
+      return snapshot();
+    }
+
+    function reprompt(call) {
+      var map = {
+        menu: "Please say 1 for Emergency, 2 to Request a Quote, or 3 to Go to Voicemail.",
+        emergency_name: "Can I get your name?",
+        emergency_location: "Where is the vehicle right now?",
+        emergency_problem: "What is going on with the vehicle?",
+        quote_name: "Can I get your name?",
+        quote_vehicle: "What is the year, make, and model of the vehicle?",
+        quote_problem: "What is the vehicle doing, or what work do you need?",
+        quote_location: "Where is the vehicle located?",
+        quote_consent: "Is it okay if the shop texts you an estimate? Please say yes or no.",
+        voicemail_message: "Please leave your name and a short message."
+      };
+      return map[call.state] || "";
+    }
+
+    function onMenu(call, input) {
+      var choice = voice.understandMenuChoice(input);
+      if (!choice) {
+        call.retries += 1;
+        if (call.retries >= 2) {
+          call.menuChoice = "unclear_to_voicemail";
+          call.recordType = "voicemail";
+          call.state = "voicemail_message";
+          say(call, S.greetingGaveUp());
+        } else {
+          say(call, S.greetingRetry());
+        }
+        save();
+        return snapshot();
+      }
+      call.menuChoice = choice;
+      if (choice === "emergency") { call.recordType = "emergency"; call.state = "emergency_name"; say(call, S.emergencyIntro()); }
+      else if (choice === "quote") { call.recordType = "quote_request"; call.state = "quote_name"; say(call, S.quoteIntro()); }
+      else { call.recordType = "voicemail"; call.state = "voicemail_message"; say(call, S.voicemailIntro()); }
+      save();
+      return snapshot();
+    }
+
+    function finishEmergency(call, opts) {
+      finishCall(call, opts.minutes);
+      call.status = "owner_alerted";
+      call.notes = "Urgent alert texted to owner. Owner phone was not dialed. No price discussed.";
+      newRecord(call);
+      ownerText(T.emergencyAlert(shopName(), call), "owner_alert");
+      say(call, S.emergencyDone());
+      save();
+      return snapshot();
+    }
+
+    function onConsent(call, input, opts) {
+      var yn = voice.understandYesNo(input);
+      if (yn == null) {
+        call.retries = (call.consentRetries || 0) + 1;
+        call.consentRetries = call.retries;
+        if (call.consentRetries < 2) { say(call, S.consentRetry()); save(); return snapshot(); }
+        yn = false; // unclear twice: treat as no permission, the safe choice
+        call.notes = "Text permission was unclear, so treated as no.";
+      }
+      call.smsConsent = yn;
+      return finishQuote(call, opts);
+    }
+
+    function finishQuote(call, opts) {
+      finishCall(call, opts.minutes);
+      if (!call.smsConsent) {
+        call.status = "callback_needed";
+        call.notes = (call.notes ? call.notes + " " : "") + "Customer declined texts. Owner to call back. Nothing texted to customer.";
+        newRecord(call);
+        ownerText(T.ownerNoConsent(shopName(), call), "owner_alert");
+        say(call, S.quoteDoneNoConsent());
+        save();
+        return snapshot();
+      }
+      var jobId = voice.suggestJob(call.problem + " " + (call.vehicle || ""), priceList, config);
+      jobId = M.matching.verifySuggestedJob(priceList, jobId);
+      var est = jobId ? M.pricing.estimate(priceList, config, { jobId: jobId, classId: call.classId, miles: call.miles }) : { matched: false };
+      var id = "Q" + state.nextQuoteSeq++;
+      var expiryMs = (Number(config.approval.expiryHours) || 24) * 3600 * 1000;
+      var q = {
+        id: id,
+        createdAt: clock(),
+        expiresAt: clock() + expiryMs,
+        callerPhone: call.callerPhone,
+        callerName: call.callerName || "",
+        vehicle: call.vehicle || "",
+        vehicleType: call.vehicleType || "",
+        problem: call.problem || "",
+        location: call.location || "",
+        miles: call.miles == null ? null : call.miles,
+        smsConsent: true,
+        matched: !!est.matched,
+        jobId: est.matched ? est.jobId : null,
+        jobName: est.matched ? est.jobName : "",
+        vehicleKnown: est.matched ? est.vehicleKnown : !!call.classId,
+        draftLow: est.matched ? est.low : null,
+        draftHigh: est.matched ? est.high : null,
+        priceLow: est.matched ? est.low : null,
+        priceHigh: est.matched ? est.high : null,
+        breakdown: est.matched ? est.breakdown : null,
+        edited: false,
+        status: "pending",
+        ownerAction: "",
+        customerPriceSent: false,
+        customerPriceSentAt: null,
+        history: [{ at: clock(), action: "draft created" }]
+      };
+      state.quotes.push(q);
+      call.quoteId = id;
+      call.status = "pending";
+      if (!est.matched) call.notes = "No job matched. Owner got the details without a price.";
+      newRecord(call);
+      ownerText(T.ownerDraft(shopName(), q), "owner_draft");
+      say(call, S.quoteDoneConsent());
+      save();
+      return snapshot();
+    }
+
+    function finishVoicemail(call, opts) {
+      finishCall(call, opts.minutes);
+      call.status = "message_taken";
+      if (!call.recordType) call.recordType = "voicemail";
+      newRecord(call);
+      ownerText(T.ownerVoicemail(shopName(), call, call.capped ? "cap" : ""), "owner_alert");
+      say(call, S.voicemailDone());
+      save();
+      return snapshot();
+    }
+
+    function hangUp(opts) {
+      opts = opts || {};
+      var call = state.activeCall;
+      if (!call || call.done) return snapshot();
+      heard(call, "(caller hung up)");
+      finishCall(call, opts.minutes);
+      call.recordType = call.recordType || "hung_up";
+      call.status = "hung_up";
+      call.notes = "Caller hung up before finishing. Nothing sent to the customer.";
+      newRecord(call);
+      save();
+      return snapshot();
+    }
+
+    /* ---------- texts coming in ---------- */
+    function receiveSms(from, body) {
+      gate.expirePending();
+      if (U.samePhone(from, config.shop.ownerMobile)) return gate.handleOwnerReply(from, body);
+      // Could be a customer, or someone else replying YES. Customer keywords first.
+      var t = U.clean(body).toUpperCase();
+      var key = U.normalizePhone(from);
+      var shop = priceList.business;
+      var optedOut = !!state.optOuts[key];
+      function customerOut(text) {
+        telephony.sendSms({ to: from, from: config.shop.mcaNumber, body: text, kind: "customer_notice" });
+      }
+      if (/^(STOP|STOPALL|UNSUBSCRIBE|CANCEL|END|QUIT)$/.test(t)) {
+        state.optOuts[key] = clock();
+        save();
+        customerOut(T.customerStop(shop.name));
+        return { ok: true, action: "stop" };
+      }
+      if (/^(START|UNSTOP|SUBSCRIBE)$/.test(t)) {
+        delete state.optOuts[key];
+        save();
+        customerOut(T.customerStart(shop.name));
+        return { ok: true, action: "start" };
+      }
+      if (/^(HELP|INFO)$/.test(t)) {
+        customerOut(T.customerHelp(shop.name, shop.phone));
+        return { ok: true, action: "help" };
+      }
+      // A non-owner texting YES/EDIT/CALL is never treated as an approval.
+      if (/^(yes|y|edit|call|approve|send)\b/i.test(t)) {
+        events.push({ at: clock(), type: "approval_from_non_owner_ignored", data: { from: U.formatPhone(from) } });
+        return { ok: false, reason: "not_owner" };
+      }
+      if (optedOut) return { ok: true, action: "ignored_opted_out" };
+      customerOut(T.customerUnknown(shop.name, shop.phone));
+      return { ok: true, action: "customer_message" };
+    }
+
+    function setPriceList(newList) { priceList = newList; }
+    function setConfig(newConfig) { config = newConfig; }
+
+    function reset() {
+      state = store.clear();
+      lastCall = null;
+      events.length = 0;
+      if (rawTelephony.log) rawTelephony.log.length = 0;
+      return true;
+    }
+
+    return {
+      version: M.VERSION,
+      startCall: startCall,
+      callerSays: callerSays,
+      hangUp: hangUp,
+      receiveSms: receiveSms,
+      snapshot: snapshot,
+      expirePending: gate.expirePending,
+      pendingQuotes: gate.pendingQuotes,
+      getState: function () { gate.expirePending(); return state; },
+      getMessages: function () { return rawTelephony.log ? rawTelephony.log.slice() : []; },
+      getEvents: function () { return events.slice(); },
+      getUsage: function () { return M.usage.summary(state, config, clock()); },
+      getPriceList: function () { return priceList; },
+      getConfig: function () { return config; },
+      setPriceList: setPriceList,
+      setConfig: setConfig,
+      exportCsv: function () { gate.expirePending(); return M.exporter.toCsv(state); },
+      exportJson: function () { gate.expirePending(); return M.exporter.toJson(state); },
+      reset: reset,
+      _telephonyUnguarded: rawTelephony
+    };
+  }
+
+  M.app = { createMCA: createMCA };
+  if (typeof module === "object" && module.exports) module.exports = M.app;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+</script>
+<script>
+window.MCA_DEFAULTS = {"priceList":{"schemaVersion":"1.4","appVersion":"2.11.0","appBuildDate":"2026-12-27","exportedAt":"2026-12-27T18:40:00.000-08:00","niche":"mobile_auto_repair","business":{"name":"Apex Mobile Auto Repair","tagline":"Fast 2-Minute On-Site Automotive Estimates","phone":"(555) 019-2834","email":"service@apexmobileauto.example","serviceArea":"Greater Metro Area (25-Mile Radius)","accentColor":"#ea580c","quoteIntro":"Thanks for choosing us. Here is your on-site estimate.","quoteFooter":"This is a quick estimate, not a final invoice.","warrantyTerms":"12-Month / 12,000-Mile workmanship warranty on labor. Parts covered by manufacturer warranty. Estimate valid for 14 days. Additional seized or hidden damage discovered during disassembly requires customer approval.","smsTemplate":"Hi {customerName}, here is your mobile repair estimate from {businessName}:\nQuote #: {quoteNumber}\nVehicle: {vehicle}\nService: {services}\nLabor: {labor} | Parts: {parts} | Callout: {callout}\nDriving Fee: {drivingFee}\nDiscount: {discount}\nEstimated Total: {total} (incl. fees/tax)\n{quoteFooter}\nQuestions? Call {phone}.","reminderTemplate":"Hi {customerName}, this is {businessName}. Reminder: {reminderType} for your {vehicle} on {when}. {note} Call {phone} to schedule."},"labels":{"tabQuote":"Quote","tabReminders":"Reminders","tabSaved":"Pro+","sectionCustomer":"Step 1: Who is the customer?","sectionJob":"Step 2: Pick a job or enter labor & parts","sectionConditions":"Extra Job Fees","sectionInspection":"Multi-Point Inspection","sectionMedia":"Step 3: Add photos or notes (optional)","sectionTotal":"Step 4: Review total & send quote","sectionReminders":"Reminder Scheduling","moreDetails":"More details (location, VIN, plate, mileage)","feesToggle":"Callout, supplies & tax","savedLockedTitle":"Pro+","savedLockedBody":"Pro+ is a monthly add-on to Pro. It adds MCA (Missed-Call Assistant), a calm assistant who answers missed calls politely when you are busy or it is after hours."},"pricing":{"baseLaborRatePerHour":115,"mobileCalloutFee":45,"salesTaxPct":8.25,"defaultPartsMarkupPct":30,"defaultShopSuppliesPct":5,"defaultMpg":18,"defaultGasPricePerGallon":3.75,"vehicleClasses":[{"id":"sedan","label":"Compact / Sedan","rateMultiplier":1},{"id":"suv","label":"SUV / Crossover","rateMultiplier":1.1},{"id":"pickup","label":"Pickup / Van","rateMultiplier":1.15}],"conditionMultipliers":[{"id":"urgency","label":"Rush / After-Hours","type":"flat","value":45,"note":"+$45 flat"},{"id":"rust","label":"Rusted / Seized Bolts","type":"labor_pct","value":20,"note":"+20% labor"},{"id":"tight_bay","label":"Tight Engine Bay","type":"labor_pct","value":15,"note":"+15% labor"},{"id":"fuel_far","label":"Extended Distance Fuel Recovery","type":"flat","value":25,"note":"+$25 flat"}]},"presets":[{"id":"brakes_front","name":"Brake Pads & Rotors","description":"Pads and rotors, one axle","hours":1.5,"parts":[{"name":"Ceramic Brake Pads","qty":1,"cost":48},{"name":"Brake Rotors","qty":2,"cost":52}]},{"id":"alt_starter","name":"Alternator / Starter","description":"Charging or no-crank starter job","hours":1.6,"parts":[{"name":"Alternator or Starter","qty":1,"cost":175}]},{"id":"diag_nostart","name":"Diagnostic / No-Start","description":"Diagnose a check-engine or no-start complaint","hours":1,"parts":[]}],"inspectionItems":["Battery & Charging System","Brakes & Rotors","Belts & Hoses","Fluids & Leaks","OBD-II Trouble Codes","Tires & Suspension"],"features":{"upgradeUrl":"https://checkerwear.gumroad.com/l/ymjjok"},"tier2ProPlus":{"webhookUrl":"","humanApprovalRequired":true,"approvalMode":"OWNER_SMS_YES_OR_EDIT"}},"config":{"mcaConfigVersion":"0.1.0","label":"TEST CONFIG - Pro+ MCA v0.1.0 simulation only. Not a live shop.","shop":{"ownerMobile":"(555) 010-7788","mcaNumber":"(555) 010-0199","note":"ownerMobile is the only number that can approve a quote. mcaNumber is the simulated Twilio number callers are forwarded to. Both are fake 555 numbers."},"approval":{"expiryHours":24,"note":"A pending quote that the owner does not answer expires after this many hours and is never sent."},"usage":{"monthlyMinuteCap":150,"note":"Included MCA minutes per calendar month. Once used up, new calls go to voicemail."},"estimate":{"rangeUpliftPct":15,"taxMode":"parts","roundTrip":true,"defaultDiscount":{"type":"amount","value":0},"applyExtraJobFees":false,"note":"Low end of the range is the Pro total. High end adds rangeUpliftPct. If the vehicle type is unknown, low uses the lowest vehicle multiplier and high uses the highest, plus the uplift. taxMode matches the Pro default (parts only)."},"jobMatching":{"brakes_front":["brake","brakes","rotor","rotors","brake pad","brake pads","pads","grinding","squeal","squealing","squeak","squeaking"],"alt_starter":["alternator","starter","battery light","charging","not charging","won't crank","wont crank","no crank","clicking","clicks","slow crank"],"diag_nostart":["diagnostic","diagnostics","diagnose","check engine","engine light","no start","no-start","won't start","wont start","not starting","stall","stalls","stalling","rough idle"]},"vehicleTypeMatching":{"sedan":["sedan","compact","car","coupe","hatchback","civic","corolla","camry","accord","altima","sentra","elantra","focus","prius","malibu","jetta","cruze"],"suv":["suv","crossover","rav4","cr-v","crv","explorer","escape","equinox","rogue","highlander","pilot","tahoe","suburban","cherokee","wrangler","4runner","outback","tucson","sportage"],"pickup":["pickup","pick-up","truck","van","f-150","f150","silverado","sierra","ram","tacoma","tundra","ranger","colorado","transit","sprinter","sienna","odyssey","caravan"]}}};
+</script>
+<!-- FRAMEWORK MODULES END -->
+<script>
+(function () {
+  "use strict";
+  var M = window.MCAModules;
+  var $ = function (id) { return document.getElementById(id); };
+
+  var clockOffset = 0;
+  try { clockOffset = Number(localStorage.getItem("proplusMcaSimClock_v0_1_0")) || 0; } catch (e) {}
+  function clock() { return Date.now() + clockOffset; }
+
+  var defaults = window.MCA_DEFAULTS;
+  var plRes = M.loader.loadPriceList(defaults.priceList);
+  var cfgRes = M.loader.loadMcaConfig(defaults.config);
+  if (!plRes.ok || !cfgRes.ok) { alert(plRes.error || cfgRes.error); return; }
+  var priceListLabel = "Test Price List (Apex Mobile Auto Repair)";
+
+  var telephony = new M.providers.SimulatedTelephonyProvider({ clock: clock });
+  var MSG_KEY = "proplusMcaSimMsgs_v0_1_0";
+  try { var savedMsgs = JSON.parse(localStorage.getItem(MSG_KEY) || "[]"); if (Array.isArray(savedMsgs)) { telephony.log = savedMsgs; telephony.seq = savedMsgs.length; } } catch (e) {}
+  function persistMsgs() { try { localStorage.setItem(MSG_KEY, JSON.stringify(telephony.log)); } catch (e) {} }
+
+  var mca = M.app.createMCA({
+    priceList: plRes.priceList,
+    config: cfgRes.config,
+    storage: new M.storage.BrowserStorage("proplusMcaSim_v0_1_0"),
+    telephony: telephony,
+    clock: clock
+  });
+
+  var customerPhone = $("callerPhone").value;
+
+  function setStatus(text, kind) { var el = $("statusLine"); el.textContent = text; el.className = "status" + (kind ? " " + kind : ""); }
+
+  function bubble(cls, meta, text) {
+    var d = document.createElement("div");
+    d.className = "bubble " + cls;
+    if (meta) { var m = document.createElement("span"); m.className = "meta"; m.textContent = meta; d.appendChild(m); }
+    d.appendChild(document.createTextNode(text));
+    return d;
+  }
+
+  function stamp(ms) { return M.util.localStamp(ms); }
+
+  function render() {
+    var snap = mca.snapshot();
+    var tr = $("transcript");
+    tr.innerHTML = "";
+    snap.transcript.forEach(function (t) { tr.appendChild(bubble(t.who === "MCA" ? "mca" : "caller", t.who, t.text)); });
+    tr.scrollTop = tr.scrollHeight;
+    $("callState").textContent = snap.active ? "Call in progress." : (snap.transcript.length ? "Call ended." : "No call in progress.");
+    $("menuChoices").hidden = !(snap.active && snap.state === "menu");
+    $("yesNoChoices").hidden = !(snap.active && snap.state === "quote_consent");
+    $("callerSendBtn").disabled = !snap.active;
+    $("hangUpBtn").disabled = !snap.active;
+
+    var owner = M.util.normalizePhone(mca.getConfig().shop.ownerMobile);
+    $("ownerNumber").textContent = M.util.formatPhone(owner);
+    var os = $("ownerSms"); os.innerHTML = "";
+    var cs = $("customerSms"); cs.innerHTML = "";
+    telephony.log.forEach(function (msg) {
+      var to = M.util.normalizePhone(msg.to);
+      if (to === owner) os.appendChild(bubble("sms " + msg.kind, "From MCA " + msg.from + " - " + stamp(msg.at), msg.body));
+      else cs.appendChild(bubble("sms " + msg.kind, "To " + msg.to + " - " + stamp(msg.at), msg.body));
+    });
+    os.scrollTop = os.scrollHeight; cs.scrollTop = cs.scrollHeight;
+    $("customerNumber").textContent = customerPhone ? M.util.formatPhone(customerPhone) : "";
+
+    var st = mca.getState();
+    var pl = $("pendingList"); pl.innerHTML = "";
+    if (st.quotes.length) {
+      var h = document.createElement("div"); h.innerHTML = "<b>Quotes</b>"; pl.appendChild(h);
+      st.quotes.forEach(function (q) {
+        var d = document.createElement("div");
+        var price = q.priceLow == null ? "no price" : M.util.priceText(q.priceLow, q.priceHigh);
+        d.textContent = q.id + " - " + (q.callerName || "caller") + " - " + price + " - " + q.status.replace(/_/g, " ") + (q.status === "pending" ? " (expires " + stamp(q.expiresAt) + ")" : "");
+        pl.appendChild(d);
+      });
+    }
+    var u = mca.getUsage();
+    $("usageLine").innerHTML = "MCA minutes used in " + u.month + ": <b>" + u.usedMinutes + "</b> of " + u.capMinutes + (u.capped ? " - <b>cap reached, new calls go to voicemail</b>" : "") +
+      " &nbsp;|&nbsp; Price List: " + priceListLabel.replace(/</g, "&lt;") + " &nbsp;|&nbsp; Simulated clock: " + stamp(clock());
+    var cfg = mca.getConfig();
+    $("configView").textContent = JSON.stringify({ shop: mca.getPriceList().business, pricing: mca.getPriceList().pricing, jobs: mca.getPriceList().presets, mcaSettings: { ownerMobile: cfg.shop.ownerMobile, expiryHours: cfg.approval.expiryHours, monthlyMinuteCap: cfg.usage.monthlyMinuteCap, estimate: cfg.estimate } }, null, 2);
+    persistMsgs();
+  }
+
+  function startCall(phone) {
+    customerPhone = phone || $("callerPhone").value;
+    mca.startCall({ callerPhone: customerPhone, minutes: Number($("callMinutes").value) || 0 });
+    render();
+  }
+  function callerSay(text) {
+    var r = mca.callerSays(text, { minutes: Number($("callMinutes").value) || 0 });
+    if (r && r.error) setStatus(r.error, "err");
+    render();
+  }
+
+  $("startCallBtn").onclick = function () { startCall(); };
+  $("hangUpBtn").onclick = function () { mca.hangUp({ minutes: Number($("callMinutes").value) || 0 }); render(); };
+  $("callerSendBtn").onclick = function () { var v = $("callerInput").value; $("callerInput").value = ""; callerSay(v); };
+  $("callerInput").addEventListener("keydown", function (e) { if (e.key === "Enter") $("callerSendBtn").click(); });
+  document.querySelectorAll("[data-say]").forEach(function (b) { b.onclick = function () { callerSay(b.getAttribute("data-say")); }; });
+
+  function ownerSend(text) {
+    var from = $("strangerToggle").checked ? "(555) 010-0999" : mca.getConfig().shop.ownerMobile;
+    var r = mca.receiveSms(from, text);
+    if (r && r.reason === "not_owner") setStatus("That reply came from a number that is not the owner's. Nothing was sent.", "err");
+    render();
+  }
+  $("ownerSendBtn").onclick = function () { var v = $("ownerInput").value; $("ownerInput").value = ""; if (v.trim()) ownerSend(v); };
+  $("ownerInput").addEventListener("keydown", function (e) { if (e.key === "Enter") $("ownerSendBtn").click(); });
+  document.querySelectorAll("[data-owner]").forEach(function (b) { b.onclick = function () { ownerSend(b.getAttribute("data-owner")); }; });
+
+  function customerSend(text) {
+    if (!customerPhone) { setStatus("Start a call first so there is a customer number.", "err"); return; }
+    mca.receiveSms(customerPhone, text);
+    render();
+  }
+  $("customerSendBtn").onclick = function () { var v = $("customerInput").value; $("customerInput").value = ""; if (v.trim()) customerSend(v); };
+  $("customerInput").addEventListener("keydown", function (e) { if (e.key === "Enter") $("customerSendBtn").click(); });
+  document.querySelectorAll("[data-cust]").forEach(function (b) { b.onclick = function () { customerSend(b.getAttribute("data-cust")); }; });
+
+  $("priceListFile").addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var res = M.loader.loadPriceList(String(reader.result));
+      if (!res.ok) { setStatus("Price List not loaded. " + res.error + " The previous Price List is still in use.", "err"); }
+      else { mca.setPriceList(res.priceList); priceListLabel = f.name + " (" + res.priceList.business.name + ")"; setStatus("Price List loaded: " + res.priceList.business.name + " with " + res.priceList.presets.length + " jobs.", "ok"); }
+      render();
+    };
+    reader.onerror = function () { setStatus("That file could not be read.", "err"); };
+    reader.readAsText(f);
+    e.target.value = "";
+  });
+  $("defaultListBtn").onclick = function () { mca.setPriceList(plRes.priceList); priceListLabel = "Test Price List (Apex Mobile Auto Repair)"; setStatus("Loaded the test Price List for Apex Mobile Auto Repair.", "ok"); render(); };
+
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  $("csvBtn").onclick = function () { download("proplus-mca-records-v0.1.0.csv", mca.exportCsv(), "text/csv;charset=utf-8"); };
+  $("jsonBtn").onclick = function () { download("proplus-mca-records-v0.1.0.json", mca.exportJson(), "application/json"); };
+
+  $("advanceBtn").onclick = function () {
+    clockOffset += 25 * 3600 * 1000;
+    try { localStorage.setItem("proplusMcaSimClock_v0_1_0", String(clockOffset)); } catch (e) {}
+    var expired = mca.expirePending();
+    setStatus("Simulated clock moved forward 25 hours. " + (expired.length ? expired.length + " pending quote(s) expired without sending." : "No pending quotes expired."), "ok");
+    render();
+  };
+
+  $("resetBtn").onclick = function () {
+    if (!window.confirm("Reset the simulation? This clears simulated calls, texts, and quotes.")) return;
+    mca.reset();
+    telephony.log = []; telephony.seq = 0;
+    clockOffset = 0;
+    try { localStorage.removeItem(MSG_KEY); localStorage.removeItem("proplusMcaSimClock_v0_1_0"); } catch (e) {}
+    mca.setPriceList(plRes.priceList);
+    priceListLabel = "Test Price List (Apex Mobile Auto Repair)";
+    $("transcript").innerHTML = "";
+    setStatus("Simulation reset. Loaded the test Price List for Apex Mobile Auto Repair.", "ok");
+    render();
+  };
+
+  var SAMPLES = {
+    yes: { phone: "(555) 010-0411", lines: ["2", "Jordan Lee", "2016 Honda Civic, sedan", "My brakes are grinding", "About 12 miles, north side"], consent: "Yes", owner: ["YES"] },
+    edit: { phone: "(555) 010-0422", lines: ["Request quote", "Maria Gomez", "2019 Ford F-150 pickup", "Alternator died, battery light is on", "8 miles away in Riverside"], consent: "Yes", owner: ["EDIT 400-450", "YES"] },
+    call: { phone: "(555) 010-0433", lines: ["2", "Chris Park", "2014 Toyota RAV4 SUV", "Check engine light and rough idle", "Downtown, about 5 miles"], consent: "Yes", owner: ["CALL"] },
+    noconsent: { phone: "(555) 010-0444", lines: ["2", "Dana White", "2012 Honda Accord", "Brakes squealing", "6 miles"], consent: "No", owner: [] },
+    nomatch: { phone: "(555) 010-0455", lines: ["2", "Lee Chen", "2018 Subaru Outback", "The AC blows warm air", "10 miles"], consent: "Yes", owner: [] },
+    emergency: { phone: "(555) 010-0466", lines: ["1", "Sam Rivera", "Highway 9 shoulder near exit 4", "Car died and won't restart, I'm stuck"], owner: [] },
+    voicemail: { phone: "(555) 010-0477", lines: ["3", "This is Pat Nguyen, please call me back about an oil leak."], owner: [] },
+    multi: { phone: "(555) 010-0488", lines: ["2", "Alex Kim", "2015 Nissan Altima", "Starter clicking, won't crank", "4 miles"], consent: "Yes", owner: [], second: { phone: "(555) 010-0499", lines: ["2", "Robin Fox", "2020 Ford Explorer", "Brakes squeak", "9 miles"], consent: "Yes" } }
+  };
+
+  function runSampleCall(s) {
+    $("callerPhone").value = s.phone;
+    startCall(s.phone);
+    s.lines.forEach(function (l) { callerSay(l); });
+    if (s.consent) callerSay(s.consent);
+  }
+
+  document.querySelectorAll("[data-sample]").forEach(function (b) {
+    b.onclick = function () {
+      var s = SAMPLES[b.getAttribute("data-sample")];
+      runSampleCall(s);
+      if (s.second) runSampleCall(s.second);
+      var st = mca.getState();
+      s.owner.forEach(function (cmd) {
+        var pend = st.quotes.filter(function (q) { return q.status === "pending"; });
+        var target = pend.length ? pend[pend.length - 1] : null;
+        if (!target) return;
+        var text = cmd.replace(/^(YES|EDIT|CALL)/, "$1 " + target.id);
+        mca.receiveSms(mca.getConfig().shop.ownerMobile, text);
+      });
+      setStatus("Sample finished: " + b.textContent + ". Simulated only.", "ok");
+      render();
+    };
+  });
+
+  window.MCA_SIM = { mca: mca, telephony: telephony, render: render };
+  render();
+})();
+</script>
+</body>
+</html>
