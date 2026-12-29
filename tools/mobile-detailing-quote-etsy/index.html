@@ -1,0 +1,2755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <meta name="apple-mobile-web-app-title" content="Detailing Quote Demo">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Free Car Detailing Quote App Demo | Mobile Detailing</title>
+<meta name="description" content="Try a free offline car detailing quote app. Price detailing packages by vehicle size, add extras, and download a sample estimate PDF.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://checkerwear.github.io/Public_html_tools/tools/mobile-detailing-quote/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free Car Detailing Quote App Demo | Mobile Detailing">
+<meta property="og:description" content="Try a free offline car detailing quote app. Price detailing packages by vehicle size, add extras, and download a sample estimate PDF.">
+<meta property="og:url" content="https://checkerwear.github.io/Public_html_tools/tools/mobile-detailing-quote-etsy/">
+<meta property="og:image" content="https://checkerwear.github.io/Public_html_tools/tools/mobile-detailing-quote-etsy/og-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mobile detailer polishing the door of an SUV">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free Car Detailing Quote App Demo | Mobile Detailing">
+<meta name="twitter:description" content="Try a free offline car detailing quote app. Price detailing packages by vehicle size, add extras, and download a sample estimate PDF.">
+<meta name="twitter:image" content="https://checkerwear.github.io/Public_html_tools/tools/mobile-detailing-quote-etsy/og-preview.jpg">
+<meta name="twitter:image:alt" content="Mobile detailer polishing the door of an SUV">
+  <style>
+
+:root {
+  --accent: #ea580c;
+  --accent-dark: #c2410c;
+  --accent-soft: #ffedd5;
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --ink: #0f172a;
+  --muted: #475569;
+  --border: #cbd5e1;
+  --success: #15803d;
+  --success-bg: #dcfce7;
+  --warn: #b45309;
+  --warn-bg: #fef3c7;
+  --danger: #b91c1c;
+  --danger-bg: #fee2e2;
+  --radius: 12px;
+  --shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg); color: var(--ink);
+  font-size: 16px; line-height: 1.4;
+  padding-bottom: 88px;
+}
+.app-header {
+  background: #0f172a; color: #fff;
+  padding: 10px 12px 0;
+  position: sticky; top: 0; z-index: 40;
+}
+.header-top {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; max-width: 920px; margin: 0 auto 8px;
+}
+.brand-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-logo {
+  width: 38px; height: 38px; border-radius: 10px;
+  background: var(--accent); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 16px; flex-shrink: 0; overflow: hidden;
+}
+.brand-logo img { width: 100%; height: 100%; object-fit: cover; }
+.brand-title { font-size: 17px; font-weight: 800; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-sub { font-size: 12px; color: #94a3b8; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.status-pill {
+  font-size: 11px; font-weight: 700; padding: 5px 8px;
+  border-radius: 999px; background: #1e293b; color: #86efac;
+  border: 1px solid #334155; white-space: nowrap;
+}
+.status-pill.offline { color: #fde047; border-color: #854d0e; }
+.admin-toggle {
+  min-height: 36px; padding: 6px 10px; border-radius: 8px;
+  border: 1px solid #475569; background: #1e293b; color: #fff;
+  font-size: 12px; font-weight: 800; cursor: pointer;
+}
+.admin-toggle.on { background: var(--accent); border-color: var(--accent); }
+.nav-tabs { display: flex; gap: 4px; max-width: 920px; margin: 0 auto; }
+.nav-tab {
+  flex: 1; min-height: 44px; border: none; background: transparent;
+  color: #cbd5e1; font-size: 13px; font-weight: 800; cursor: pointer;
+  border-bottom: 3px solid transparent; padding: 8px 4px;
+}
+.nav-tab.active { color: #fff; border-bottom-color: var(--accent); }
+.container { max-width: 920px; margin: 12px auto; padding: 0 10px; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 12px; margin-bottom: 10px;
+  box-shadow: var(--shadow);
+}
+.card-title {
+  font-size: 15px; font-weight: 800; margin: 0 0 10px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.card-title small { font-size: 12px; font-weight: 600; color: var(--muted); }
+.step-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border-radius: 999px;
+  background: var(--accent); color: #fff; font-size: 12px; margin-right: 6px;
+}
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+@media (max-width: 520px) { .grid-3 { grid-template-columns: 1fr; } }
+.field { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; }
+[hidden] { display: none !important; }
+.field label { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+input[type="text"], input[type="tel"], input[type="email"], input[type="number"], input[type="url"], input[type="password"], input[type="datetime-local"], input[type="date"], select, textarea {
+  width: 100%; min-height: 44px; padding: 8px 10px;
+  border: 1.5px solid var(--border); border-radius: 10px;
+  font-size: 16px; color: var(--ink); background: #fff; font-family: inherit;
+}
+textarea { min-height: 68px; resize: vertical; }
+input:focus, select:focus, textarea:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 46px; padding: 8px 12px; border-radius: 10px;
+  border: 1.5px solid transparent; font-size: 14px; font-weight: 800;
+  cursor: pointer; font-family: inherit; text-decoration: none; color: inherit;
+}
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-dark { background: #0f172a; color: #fff; }
+.btn-outline { background: #fff; color: var(--ink); border-color: var(--border); }
+.btn-danger { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
+.btn-success { background: var(--success); color: #fff; }
+.btn-sm { min-height: 38px; padding: 6px 10px; font-size: 13px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-row .btn { flex: 1 1 120px; }
+details.tuck {
+  border: 1px dashed var(--border); border-radius: 10px;
+  padding: 6px 10px; margin-top: 4px; background: #f8fafc;
+}
+details.tuck > summary {
+  cursor: pointer; font-weight: 800; font-size: 13px; color: var(--muted);
+  min-height: 36px; display: flex; align-items: center;
+}
+.class-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+@media (max-width: 640px) { .class-grid { grid-template-columns: repeat(2, 1fr); } }
+.class-btn {
+  min-height: 48px; padding: 6px; border-radius: 10px;
+  border: 2px solid var(--border); background: #fff; color: var(--ink);
+  font-weight: 800; font-size: 12px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.class-btn span { font-size: 11px; color: var(--muted); font-weight: 700; }
+.class-btn.active { border-color: var(--accent); background: var(--accent-soft); color: #9a3412; }
+.preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+@media (min-width: 720px) { .preset-grid { grid-template-columns: repeat(4, 1fr); } }
+.preset-chip {
+  min-height: 52px; padding: 8px; border-radius: 10px;
+  border: 1.5px solid var(--border); background: #f8fafc; color: var(--ink);
+  text-align: left; cursor: pointer;
+}
+.preset-chip strong { font-size: 13px; display: block; line-height: 1.2; }
+.preset-chip small { font-size: 11px; color: var(--muted); }
+.line-item { border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px; margin-bottom: 6px; background: #f8fafc; }
+.line-item-top { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+.line-item-top input { flex: 1; }
+.line-item-nums { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 6px; align-items: end; }
+.labor-nums { display: grid; grid-template-columns: 90px 1fr auto; gap: 6px; align-items: end; }
+.line-total { font-weight: 800; font-size: 14px; text-align: right; padding: 8px 2px; white-space: nowrap; }
+.mult-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+@media (max-width: 520px) { .mult-grid { grid-template-columns: 1fr; } }
+.mult-card {
+  display: flex; align-items: center; gap: 8px;
+  min-height: 48px; padding: 8px 10px; border-radius: 10px;
+  border: 2px solid var(--border); background: #fff; cursor: pointer;
+}
+.mult-card.active { border-color: var(--accent); background: var(--accent-soft); }
+.mult-card input { width: 20px; height: 20px; accent-color: var(--accent); flex-shrink: 0; }
+.mult-info strong { display: block; font-size: 13px; }
+.mult-info small { font-size: 11px; color: var(--muted); }
+.inspect-row {
+  display: grid; grid-template-columns: 1.2fr auto 1fr; gap: 6px;
+  align-items: center; padding: 6px 0; border-bottom: 1px solid #e2e8f0;
+}
+@media (max-width: 640px) { .inspect-row { grid-template-columns: 1fr; } }
+.inspect-name { font-weight: 800; font-size: 14px; }
+.inspect-pills { display: flex; gap: 4px; }
+.pill-btn {
+  min-height: 38px; min-width: 52px; padding: 6px 8px; border-radius: 8px;
+  border: 1.5px solid var(--border); background: #fff; color: var(--muted);
+  font-size: 12px; font-weight: 800; cursor: pointer;
+}
+.pill-btn.pass.active { background: var(--success-bg); color: var(--success); border-color: var(--success); }
+.pill-btn.attn.active { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+.pill-btn.fail.active { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+.voice-item, .reminder-card, .quote-card {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 8px 10px; background: #f8fafc; border: 1px solid #e2e8f0;
+  border-radius: 10px; margin-top: 8px;
+}
+.reminder-card, .quote-card { display: block; background: #fff; }
+.voice-item audio { flex: 1; min-width: 160px; height: 36px; }
+.rec-indicator { color: var(--danger); font-weight: 800; font-size: 13px; display: none; margin: 6px 0; }
+.rec-indicator.active { display: block; }
+.photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin-top: 8px; }
+.photo-card { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #fff; }
+.photo-card img { width: 100%; height: 96px; object-fit: cover; display: block; }
+.photo-meta { display: flex; align-items: center; justify-content: space-between; padding: 4px 6px; font-size: 12px; font-weight: 800; }
+.summary-box { background: #0f172a; color: #fff; border-radius: 12px; padding: 12px 14px; }
+.summary-row { display: flex; justify-content: space-between; font-size: 14px; padding: 3px 0; color: #cbd5e1; }
+.summary-row.grand { font-size: 22px; font-weight: 900; color: #fff; border-top: 1px solid #334155; margin-top: 6px; padding-top: 8px; }
+.sticky-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  background: #0f172a; color: #fff; border-top: 2px solid var(--accent);
+  padding: 8px 12px;
+}
+.sticky-inner { max-width: 920px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sticky-total small { display: block; font-size: 11px; color: #94a3b8; text-transform: uppercase; }
+.sticky-total strong { font-size: 22px; font-weight: 900; }
+.sticky-actions { display: flex; gap: 6px; }
+.app-footer { text-align: center; color: #64748b; font-size: 12px; font-weight: 700; padding: 4px 12px 8px; }
+
+.tier-badge {
+  min-height: 36px; padding: 6px 10px; border-radius: 999px;
+  border: 1px solid #475569; background: #1e293b; color: #fde68a;
+  font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+.tier-badge.pro { color: #86efac; }
+.preset-chip.locked { opacity: 0.72; border-style: dashed; }
+.lock-mark { font-size: 11px; font-weight: 800; color: #b45309; }
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+  z-index: 80; display: flex; align-items: flex-end; justify-content: center; padding: 12px;
+}
+.modal-backdrop[hidden] { display: none !important; }
+.modal-card {
+  width: min(520px, 100%); background: #fff; border-radius: 16px; padding: 16px;
+  max-height: 90vh; overflow: auto;
+}
+
+
+.upgrade-bubble {
+  display: inline-flex; align-items: center; justify-content: center;
+  margin-left: 6px; padding: 2px 8px; border-radius: 999px;
+  background: #f59e0b; color: #111827; font-size: 12px; font-weight: 900;
+  border: 1px solid #92400e; line-height: 1.3; vertical-align: middle;
+}
+.locked-upgrade {
+  opacity: 0.62; filter: grayscale(0.35);
+  border-color: #94a3b8 !important;
+}
+.btn, .btn-sm, .preset-chip, .class-btn, .nav-tab, .admin-toggle, .tier-badge { min-height: 48px; }
+.card-title { font-size: 20px; font-weight: 800; }
+.step-sub { display: block; width: 100%; font-size: 15px; font-weight: 600; color: #334155; margin-top: 2px; }
+body { font-size: 17px; }
+.tier-explain p { margin: 0 0 8px; font-size: 16px; }
+input, select, textarea, .btn { border-width: 2px; }
+
+.toast {
+  position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%);
+  background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px;
+  font-size: 14px; font-weight: 700; z-index: 100; opacity: 0; pointer-events: none;
+  transition: opacity 0.2s;
+}
+.toast.show { opacity: 1; }
+.locked-card { text-align: left; }
+.lock-badge {
+  display: inline-block; background: #0f172a; color: #fff;
+  font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 999px; margin-bottom: 8px;
+}
+.locked-card ul { margin: 8px 0 12px; padding-left: 18px; }
+.locked-card li { margin: 4px 0; }
+.admin-banner {
+  display: none; background: #fff7ed; border: 1px solid #fdba74; color: #9a3412;
+  border-radius: 10px; padding: 8px 10px; font-size: 13px; font-weight: 700; margin-bottom: 10px;
+}
+body.admin-on .admin-banner { display: block; }
+.admin-block { border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px; margin-bottom: 8px; background: #f8fafc; }
+.admin-block h3 { margin: 0 0 8px; font-size: 14px; }
+.mini-label { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+.code-preview {
+  background: #0f172a; color: #e2e8f0; padding: 10px; border-radius: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+  overflow-x: auto; max-height: 220px; white-space: pre;
+}
+.muted { color: var(--muted); font-size: 13px; }
+.done { opacity: 0.62; }
+.badge-status {
+  display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+  background: #e2e8f0;
+}
+
+/* v2.4.0 subtle color cues */
+.app-header { border-top: 3px solid #dbe7f3; background: #fbfdff; }
+.nav-tab.active { background: #eef5fb; color: #1e3a5f; border-bottom-color: #7aa2c7; }
+.preset-chip:hover, .preset-chip:focus { background: #f4f8fc; border-color: #b7cce0; }
+.summary-box { background: #f4f8fc; border-color: #d5e3f0; }
+.sticky-bar { background: #f8fbfe; border-top: 1px solid #d5e3f0; }
+.pill-btn.pass { background: #f3faf6; }
+.pill-btn.attn { background: #fffbeb; }
+.pill-btn.fail { background: #fff5f5; }
+.pill-btn.pass.active { background: #e5f4eb; color: #276749; border-color: #9cc9ad; }
+.pill-btn.attn.active { background: #fef3c7; color: #92400e; border-color: #e7c98a; }
+.pill-btn.fail.active { background: #fde8e8; color: #9b2c2c; border-color: #e8b4b4; }
+.upgrade-bubble { background: #f4f8fc; color: #1f4e79; border-color: #b7cce0; }
+.tier-badge.pro { background: #eef8f1; color: #276749; border-color: #b7d7c2; }
+
+
+/* v2.4.0 original high-contrast shop palette */
+:root {
+  --accent: #ea580c;
+  --accent-dark: #c2410c;
+  --accent-soft: #ffedd5;
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --ink: #0f172a;
+  --muted: #334155;
+  --border: #94a3b8;
+}
+body { background: #f1f5f9; color: #0f172a; }
+.app-header {
+  background: #0f172a;
+  color: #ffffff;
+  border-top: 0;
+  border-bottom: 3px solid #ea580c;
+}
+.brand-title { color: #ffffff; font-weight: 800; }
+.brand-sub { color: #e2e8f0; }
+.brand-logo { background: #ea580c; color: #ffffff; }
+.nav-tab { color: #e2e8f0; font-weight: 800; }
+.nav-tab.active { background: transparent; color: #ffffff; border-bottom-color: #ea580c; }
+.admin-toggle, .tier-badge {
+  background: #1e293b;
+  color: #ffffff;
+  border: 1px solid #cbd5e1;
+  font-weight: 800;
+}
+#unlockProBtn {
+  min-height: 36px;
+  padding: 4px 10px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.tier-badge { color: #fde68a; }
+.tier-badge.pro { background: #14532d; color: #dcfce7; border-color: #86efac; }
+.card { background: #ffffff; border: 1.5px solid #94a3b8; }
+.card-title { color: #0f172a; }
+.muted, .step-sub, .field label, .mini-label { color: #334155; }
+input, select, textarea { color: #0f172a; border: 1.5px solid #64748b; background: #ffffff; }
+.btn-primary, .btn-success { background: #ea580c; color: #ffffff; border-color: #c2410c; }
+.btn-dark { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+.btn-outline { background: #ffffff; color: #0f172a; border-color: #64748b; }
+.summary-box { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+.summary-row { color: #e2e8f0; }
+.summary-row.grand { color: #ffffff; border-top-color: #475569; }
+.sticky-bar { background: #0f172a; color: #ffffff; border-top: 3px solid #ea580c; }
+.sticky-total small { color: #e2e8f0; }
+.sticky-total strong { color: #ffffff; }
+.upgrade-bubble {
+  margin-left: 4px;
+  padding: 1px 6px;
+  font-size: 11px;
+  background: #f59e0b;
+  color: #111827;
+  border: 1px solid #92400e;
+  font-weight: 800;
+}
+.class-btn, .preset-chip, .mult-card { border-color: #64748b; color: #0f172a; background: #ffffff; }
+.class-btn.active, .mult-card.active { border-color: #ea580c; background: #ffedd5; color: #9a3412; }
+
+
+.preset-grid { grid-template-columns: repeat(2, 1fr) !important; }
+.fees-driving {
+  margin-top: 8px;
+  padding: 6px 8px;
+  border: 1.5px solid #64748b;
+  border-radius: 8px;
+  background: #fff;
+}
+.fees-driving .mini-label { margin: 0 0 4px; color: #0f172a; font-weight: 800; letter-spacing: 0.02em; }
+.fee-chip-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.fee-chip-row .mult-card {
+  min-height: 34px !important;
+  padding: 3px 8px !important;
+  border-radius: 999px;
+  width: auto;
+  font-size: 13px;
+  gap: 4px;
+}
+.fee-chip-row .mult-card input { width: 16px; height: 16px; }
+.fee-chip-row .mult-info { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; white-space: normal; }
+.fee-chip-row .mult-card { max-width: 100%; }
+.fee-chip-row .mult-info strong { display: inline; font-size: 12px; }
+.fee-chip-row .mult-info small { display: none; }
+.fee-chip-row .mult-card input { display: none; }
+.drive-inline input[type="number"] { min-height: 34px !important; }
+.drive-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.drive-inline label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 800;
+  color: #0f172a;
+  font-size: 13px;
+}
+.drive-inline input[type="number"] {
+  width: 68px;
+  min-height: 36px;
+  padding: 4px 6px;
+}
+.drive-inline input[type="checkbox"] { width: 18px; height: 18px; }
+.drive-note { margin: 4px 0 0; color: #334155; font-size: 13px; font-weight: 700; }
+
+
+.preset-grid { grid-template-columns: repeat(3, 1fr) !important; }
+@media (max-width: 520px) { .preset-grid { grid-template-columns: repeat(3, 1fr) !important; } }
+.class-grid { grid-template-columns: repeat(3, 1fr); }
+
+
+html { touch-action: manipulation; }
+button, a, label.btn, .preset-chip, .class-btn, .mult-card, .pill-btn, .nav-tab, .admin-toggle { touch-action: manipulation; }
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  overflow-x: hidden;
+}
+.app-header { padding-top: calc(10px + env(safe-area-inset-top)); }
+.sticky-bar { padding-bottom: env(safe-area-inset-bottom); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+input, select, textarea { font-size: 16px !important; max-width: 100%; }
+.btn-sm, .pill-btn, .fee-chip-row .mult-card, .drive-inline input[type="number"], .drive-inline label { min-height: 44px !important; }
+.modal-backdrop { overflow: auto; -webkit-overflow-scrolling: touch; padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); }
+.modal-card { max-height: min(90vh, 90dvh); overflow: auto; -webkit-overflow-scrolling: touch; }
+input[type="datetime-local"], input[type="date"], input[type="time"] { width: 100%; min-height: 44px; }
+img, canvas, svg { max-width: 100%; }
+
+
+.sms-preview .mini-label { color: #0f172a; font-weight: 800; margin-bottom: 8px; }
+.sms-bubble {
+  background: #0f172a; color: #ffffff; border: 2px solid #0f172a;
+  border-radius: 14px; padding: 12px; font-size: 16px; line-height: 1.4; font-weight: 650;
+}
+.sms-note { margin: 8px 0 0; color: #1e293b; font-weight: 700; }
+
+
+.admin-quiet {
+  min-height: 44px; min-width: 44px; padding: 0; border-radius: 50%;
+  border: 0; background: transparent; color: #15803d;
+  font-size: 12px; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.admin-quiet.on { background: transparent; color: #15803d; }
+.admin-quiet.on svg { outline: 2px solid #ea580c; outline-offset: 3px; border-radius: 50%; }
+.admin-quiet:focus-visible { outline: 2px solid #ea580c; outline-offset: -4px; }
+.admin-quiet svg { display: block; width: 22px; height: 22px; }
+.faq-link {
+  background: none; border: none; color: #0f172a; font: inherit; font-weight: 800;
+  text-decoration: underline; cursor: pointer; min-height: 44px; padding: 4px 6px;
+}
+.faq-panel {
+  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72);
+  display: flex; align-items: flex-end; justify-content: center; z-index: 40; padding: 12px;
+}
+.faq-panel[hidden] { display: none; }
+.faq-card {
+  background: #fff; color: #0f172a; border: 2px solid #0f172a; border-radius: 12px;
+  width: min(640px, 100%); max-height: min(86vh, 86dvh); overflow: auto; padding: 12px;
+}
+.faq-card details { border-top: 1px solid #cbd5e1; padding: 8px 0; }
+.faq-card summary { font-weight: 800; cursor: pointer; color: #0f172a; }
+.faq-card details p { margin: 6px 0 0; color: #1e293b; }
+/* v2.7.0: clear, large checkboxes */
+.fee-chip-row .mult-card { min-height: 48px !important; padding: 6px 12px !important; border-radius: 10px; gap: 8px; border-width: 2px; }
+.fee-chip-row .mult-card input { display: inline-block !important; width: 26px !important; height: 26px !important; accent-color: #ea580c; margin: 0; }
+.fee-chip-row .mult-info strong { font-size: 15px; }
+.fee-chip-row .mult-info small { display: inline; font-size: 13px; }
+.drive-inline label.drive-rt { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 10px; border: 2px solid #64748b; border-radius: 10px; background: #fff; font-weight: 800; cursor: pointer; }
+.drive-inline input[type="checkbox"] { width: 26px; height: 26px; accent-color: #ea580c; margin: 0; }
+.rem-done { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; min-width: 44px; padding: 4px 12px; border: 2px solid #64748b; border-radius: 10px; background: #fff; font-weight: 800; color: #0f172a; cursor: pointer; }
+.rem-done input { width: 26px; height: 26px; accent-color: #15803d; margin: 0; }
+.rem-done.checked { border-color: #15803d; background: #dcfce7; }
+
+/* ===== v2.8.0: compact buttons and checklists ===== */
+.btn, .btn-sm, .preset-chip, .class-btn, .nav-tab, .admin-toggle, .tier-badge { min-height: 40px; }
+.btn { min-height: 40px; padding: 6px 12px; font-size: 14px; border-radius: 8px; }
+.btn-sm, .pill-btn { min-height: 40px !important; }
+.btn-sm { padding: 5px 10px; font-size: 14px; }
+.btn-row { gap: 6px; }
+.btn-row .btn { flex: 0 1 auto; }
+.nav-tab { padding: 6px 4px; font-size: 14px; }
+.preset-chip { min-height: 44px; padding: 5px 8px; }
+.class-btn { min-height: 42px; padding: 4px 6px; font-size: 13px; }
+.pill-btn { min-width: 56px; padding: 4px 10px; font-size: 13px; }
+.inspect-row { grid-template-columns: minmax(0, 1.1fr) auto minmax(110px, 0.9fr); gap: 6px 10px; padding: 4px 0; }
+.inspect-row input[type="text"] { min-height: 40px; padding: 5px 8px; }
+.inspect-pills { gap: 4px; }
+@media (max-width: 640px) {
+  .inspect-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .inspect-row input[type="text"] { grid-column: 1 / -1; }
+}
+.fee-chip-row .mult-card { min-height: 40px !important; padding: 3px 10px !important; }
+.fee-chip-row .mult-card input { width: 22px !important; height: 22px !important; }
+.drive-inline label.drive-rt { min-height: 40px; padding: 3px 8px; }
+.drive-inline input[type="checkbox"], .drive-inline label.drive-rt input { width: 22px; height: 22px; }
+.drive-inline input[type="number"] { min-height: 40px !important; }
+.rem-done { min-height: 40px; padding: 3px 10px; }
+.rem-done input { width: 22px; height: 22px; }
+details.tuck > summary { min-height: 40px; }
+.line-item { padding: 6px; }
+
+/* v2.8.0 user guide tab */
+.guide-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 3px solid #ea580c; padding-bottom: 10px; margin-bottom: 10px; }
+.guide-title { margin: 0; font-size: 22px; color: #0f172a; }
+.guide-toc { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; }
+.guide-toc ol { margin: 4px 0 0; padding-left: 4px; list-style: none; columns: 2; column-gap: 18px; }
+.guide-toc li { margin: 2px 0; break-inside: avoid; }
+.guide-toc a { color: #0f172a; font-weight: 700; }
+@media (max-width: 520px) { .guide-toc ol { columns: 1; } }
+.guide-sec { padding-top: 6px; }
+.guide-sec h3 { font-size: 19px; margin: 14px 0 6px; padding-left: 10px; border-left: 5px solid #ea580c; color: #0f172a; }
+.guide-sec h4 { font-size: 16px; margin: 10px 0 3px; color: #0f172a; }
+.guide-sec p { margin: 4px 0 6px; font-size: 16px; }
+.guide-sec ul, .guide-sec ol { margin: 4px 0 8px; padding-left: 24px; font-size: 16px; }
+.guide-sec li { margin: 3px 0; }
+.guide-tip { background: #ffedd5; border-left: 4px solid #ea580c; padding: 6px 10px; border-radius: 4px; }
+
+/* v2.8.0 Demo edition */
+.demo-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; background: #fff7ed; color: #0f172a; border-bottom: 2px solid #ea580c; padding: 5px 10px; font-size: 14px; font-weight: 700; text-align: center; }
+.demo-banner a { color: #9a3412; font-weight: 800; }
+.demo-watermark { position: fixed; inset: 0; z-index: 60; pointer-events: none; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.demo-watermark span { font-size: min(34vw, 260px); font-weight: 900; letter-spacing: 0.08em; color: rgba(15, 23, 42, 0.08); transform: rotate(-28deg); white-space: nowrap; user-select: none; }
+
+/* v2.8.0: tighter inspection checklist on phones, fee checkboxes visible but compact */
+.fee-chip-row .mult-card input { display: inline-block !important; width: 20px !important; height: 20px !important; }
+.fee-chip-row .mult-card { gap: 6px; }
+@media (max-width: 640px) {
+  .inspect-row { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; padding: 6px 0; }
+  .inspect-row input[type="text"] { grid-column: 1 / -1; min-height: 44px; }
+  .inspect-name { font-size: 14px; }
+  .pill-btn { min-width: 56px; padding: 6px 8px; }
+}
+@media (max-width: 520px) { .preset-grid { grid-template-columns: repeat(2, 1fr) !important; } }
+.app-footer .admin-quiet { vertical-align: middle; }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-top">
+    <div class="brand-wrap">
+      <div class="brand-logo" id="headerLogo">AD</div>
+      <div>
+        <h1 class="brand-title" id="headerBizName">Mobile Detailing Quote Demo</h1>
+        <p class="brand-sub" id="headerTagline">Fast 2-Minute On-Site Detailing Estimates</p>
+        <p class="brand-sub" id="appVersionBadge">v1.0.1</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="status-pill" id="offlineStatus" hidden>Works offline</div>
+    </div>
+  </div>
+  <nav class="nav-tabs" role="tablist">
+    <button class="nav-tab active" data-tab="quote" type="button" data-label="tabQuote">Quote</button>
+    <button class="nav-tab" data-tab="reminders" type="button" data-label="tabReminders">Reminders</button>
+    <button class="nav-tab" data-tab="guide" type="button" id="guideTabBtn">User Guide</button>
+</header>
+
+<main class="container">
+
+  <section id="tab-quote" class="tab-panel active">
+    <div class="card">
+      <div class="card-title">
+        <span><span class="step-num">1</span><span data-label="sectionCustomer">Step 1: Who is the customer?</span></span>
+        <small id="quoteNumberLabel">New Quote</small>
+      </div>
+      <p class="step-sub">Enter the customer and vehicle.</p>
+      <div class="grid-2">
+        <div class="field"><label for="custName">Customer Name</label><input id="custName" type="text" placeholder="Name" autocomplete="name"></div>
+        <div class="field"><label for="custPhone">Phone</label><input id="custPhone" type="tel" placeholder="For texting the quote" autocomplete="tel"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="vehYMM">Vehicle (Year / Make / Model / Color)</label><input id="vehYMM" type="text" placeholder="2022 Toyota RAV4, Blue"></div>
+        <div class="field"><label for="vehSymptom">Symptom</label><input id="vehSymptom" type="text" placeholder="Pet hair, coffee stains, oxidation, water spots, swirl marks..."></div>
+      </div>
+      <div class="field">
+        <label>Vehicle Size</label>
+        <div class="class-grid" id="vehicleClassGrid"></div>
+      </div>
+      <details class="tuck">
+        <summary data-label="moreDetails">More details (location, VIN, mileage)</summary>
+        <div class="field" style="margin-top:8px;"><label for="custLocation">Service Location</label><input id="custLocation" type="text" placeholder="Home driveway, office lot, or garage (note water/power access)"></div>
+        <div class="field"><label for="custAddress">Customer Address (optional)</label><input id="custAddress" type="text" placeholder="Street, city" autocomplete="street-address"></div>
+        <div class="grid-2">
+          <div class="field"><label for="vehVin">VIN</label><input id="vehVin" type="text" placeholder="Optional"></div>
+          <div class="field"><label for="vehPlate">Plate</label><input id="vehPlate" type="text" placeholder="Optional"></div>
+          <div class="field"><label for="vehMileage">Mileage</label><input id="vehMileage" type="text" placeholder="Optional"></div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span><span class="step-num">2</span><span data-label="sectionJob">Step 2: Pick a job or enter labor &amp; parts</span></span>
+        <small id="activeRateHint">$90/hr</small>
+      </div>
+      <div class="preset-grid" id="presetGrid"></div>
+      <div id="laborList" style="margin-top:8px;"></div>
+      <div class="btn-row">
+        <button class="btn btn-outline btn-sm" id="addLaborBtn" type="button">Add Labor Hours</button>
+        <button class="btn btn-outline btn-sm" id="addPartBtn" type="button">Add Part</button>
+      </div>
+      <div id="partsList" style="margin-top:8px;"></div>
+      <div class="fees-driving" id="feesDrivingBlock">
+        <div class="mini-label">FEES &amp; DRIVING</div>
+        <div class="fee-chip-row" id="multiplierGrid"></div>
+        <div class="drive-inline">
+          <label>Miles <input id="driveMiles" type="number" min="0" step="0.1" value="0" aria-label="One-way miles"></label>
+          <label class="drive-rt"><input id="driveRoundTrip" type="checkbox" checked> Round trip</label>
+          <label>MPG <input id="driveMpg" type="number" min="0.1" step="0.1" value="18" aria-label="Van MPG"></label>
+          <label>Gas <input id="driveGasPrice" type="number" min="0" step="0.01" value="3.95" aria-label="Gas price per gallon"></label>
+          <label>Set fee $ <input id="driveOverride" type="number" min="0" step="0.01" placeholder="auto" aria-label="Set the driving fee yourself in dollars"></label>
+        </div>
+        <p class="drive-note" id="driveBreakdown">0 mi @ 18 mpg x $3.95/gal = $0.00</p>
+      </div>
+      <details class="tuck">
+        <summary data-label="feesToggle">Callout, supplies &amp; tax</summary>
+        <div class="grid-3" style="margin-top:8px;">
+          <div class="field"><label for="calloutFeeInput">Callout / Fuel ($)</label><input id="calloutFeeInput" type="number" step="1" min="0"></div>
+          <div class="field"><label for="shopSuppliesInput">Shop Supplies (%)</label><input id="shopSuppliesInput" type="number" step="0.5" min="0"></div>
+          <div class="field">
+            <label for="taxToggle">Sales Tax (<span id="taxRateDisplay">8.25</span>%)</label>
+            <select id="taxToggle">
+              <option value="parts">Parts only</option>
+              <option value="all">Parts &amp; labor</option>
+              <option value="none">Exempt</option>
+            </select>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span><span class="step-num">3</span><span data-label="sectionMedia">Step 3: Add photos or notes (optional)</span></span>
+      </div>
+      <div class="btn-row">
+        <label class="btn btn-outline btn-sm" style="cursor:pointer;">Add Photo<input type="file" accept="image/*" class="photo-input" hidden></label>
+      </div>
+      <div class="photo-grid" id="photoGrid"></div>
+      <div class="btn-row" style="margin-top:8px;">
+        <button class="btn btn-danger btn-sm" id="recordVoiceBtn" type="button">Record Voice Note</button>
+        <button class="btn btn-outline btn-sm" id="dictateBtn" type="button">Dictate Note</button>
+      </div>
+      <div class="rec-indicator" id="recIndicator">Recording... tap Stop when finished.</div>
+      <div id="voiceNotesList"></div>
+      <div class="field" style="margin-top:8px;">
+        <label for="techNotes">Your Notes</label>
+        <textarea id="techNotes" placeholder="Findings and recommendations"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span><span class="step-num">4</span><span data-label="sectionTotal">Step 4: Review total &amp; send quote</span></span>
+        <small id="draftHint">Draft kept on this device</small>
+      </div>
+      <p class="muted" id="quoteIntroText" style="margin-top:0;"></p>
+      <div class="grid-3" style="margin-top:10px;">
+        <div class="field">
+          <label for="discountType">Discount</label>
+          <select id="discountType">
+            <option value="amount">$ flat amount</option>
+            <option value="percent">% percent</option>
+          </select>
+        </div>
+        <div class="field"><label for="discountValue">Amount</label><input id="discountValue" type="number" min="0" step="0.01" value="0"></div>
+        <div class="field"><label for="discountLabel">Discount note</label><input id="discountLabel" type="text" placeholder="Repeat customer"></div>
+      </div>
+      <div class="summary-box" id="summaryBox"></div>
+      <div class="btn-row" style="margin-top:10px;">
+        <button class="btn btn-success" id="smsQuoteBtn" type="button">Text Quote to Customer</button>
+        <button class="btn btn-outline" id="copySmsBtn" type="button">Copy Quote Text</button>
+        <button class="btn btn-dark" id="printPdfBtn" type="button">Download Quote PDF</button>
+      </div>
+      <div class="btn-row" style="margin-top:8px;" id="tier1QuoteActions">
+        <button class="btn btn-outline btn-sm" id="scheduleFromQuoteBtn" type="button">Schedule Reminder</button>
+        <button class="btn btn-outline btn-sm" id="exportQuoteCsvBtn" type="button">Export CSV</button>
+        <button class="btn btn-outline btn-sm" id="newBlankQuoteBtn" type="button">Start Fresh Quote</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-reminders" class="tab-panel">
+    <div class="card" id="inspectionCard">
+      <div class="card-title">
+        <span data-label="sectionInspection">Multi-Point Inspection</span>
+        <small>Tap Pass, Watch, or Urgent</small>
+      </div>
+      <div id="inspectionList"></div>
+      <div class="btn-row" style="margin-top:10px;">
+        <button class="btn btn-dark btn-sm" id="inspPdfBtn" type="button">Download Inspection PDF</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span data-label="sectionReminders">Reminder Scheduling</span></div>
+      <p class="muted" style="margin-top:0;">Schedule a follow-up for this customer. Download a calendar file or text the reminder.</p>
+      <div class="btn-row" id="reminderPresets"></div>
+      <div class="grid-2" style="margin-top:10px;">
+        <div class="field"><label for="remName">Customer</label><input id="remName" type="text"></div>
+        <div class="field"><label for="remPhone">Phone</label><input id="remPhone" type="tel"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="remVehicle">Vehicle</label><input id="remVehicle" type="text"></div>
+        <div class="field"><label for="remType">Reminder Type</label>
+          <input id="remType" type="text" list="remTypeOptions" value="Quote Follow-Up">
+          <datalist id="remTypeOptions">
+            <option value="Follow-Up"></option>
+            <option value="Maintenance Wash"></option>
+            <option value="Wax / Sealant Refresh"></option>
+            <option value="Customer Survey"></option>
+          </datalist>
+        </div>
+      </div>
+      <div class="field"><label for="remWhen">Date &amp; Time</label><input id="remWhen" type="datetime-local"></div>
+      <div class="field"><label for="remNote">Note</label><textarea id="remNote" placeholder="What to follow up on"></textarea></div>
+      <div class="field" id="surveyLinkBox" hidden>
+        <label for="remSurveyLink">Survey / Review Link</label>
+        <input id="remSurveyLink" type="url" placeholder="Paste a Google Review, Yelp, or survey link">
+        <p class="muted" id="surveyLinkHint" style="margin:4px 0 0;">No survey link saved yet. Add one here or in Edit Prices &amp; Info.</p>
+      </div>
+      <button class="btn btn-primary" id="saveReminderBtn" type="button">Save Reminder</button>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>Upcoming Reminders</span><small id="reminderCount">0</small></div>
+      <div id="reminderList"></div>
+    </div>
+  </section>
+
+  <section id="tab-guide" class="tab-panel">
+    <div class="card guide-card">
+      <div class="guide-head">
+        <div>
+          <h2 class="guide-title">Mobile Detailing Quote User Guide</h2>
+          <p class="muted" style="margin:2px 0 0;">Version <span class="guideVersionText">1.0.1</span> &middot; Plain shop English, step by step.</p>
+        </div>
+      </div>
+      <nav class="guide-toc" aria-label="Guide contents"><strong>What's inside</strong><ol id="guideToc"></ol></nav>
+      <div id="guideBody"></div>
+    </div>
+  </section>
+
+</main>
+<footer class="app-footer" id="appFooter">Mobile Detailing Quote Demo <span id="appVersionFooter">v1.0.1</span> · 2026-12-28 · <button class="faq-link install-link" id="installAppBtn" type="button" hidden>Install App</button> <button class="faq-link" id="faqOpenBtn" type="button" aria-haspopup="dialog" aria-controls="faqPanel">FAQ</button> <button class="admin-quiet" id="adminToggleBtn" type="button" aria-label="Admin: edit prices and info" title="Admin: edit prices and info"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.4 13a7.7 7.7 0 0 0 .1-1 7.7 7.7 0 0 0-.1-1l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.3 7.3 0 0 0-1.7-1l-.4-2.6A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.5.4L9.1 5a7.3 7.3 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.5 11a7.7 7.7 0 0 0-.1 1 7.7 7.7 0 0 0 .1 1l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5a.5.5 0 0 0 .6.2l2.5-1a7.3 7.3 0 0 0 1.7 1l.4 2.6a.5.5 0 0 0 .5.4h4a.5.5 0 0 0 .5-.4l.4-2.6a7.3 7.3 0 0 0 1.7-1l2.5 1a.5.5 0 0 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></button></footer>
+<div class="faq-panel" id="faqPanel" hidden>
+  <div class="faq-card" role="dialog" aria-labelledby="faqTitle">
+    <div class="card-title"><span id="faqTitle">FAQ</span><button class="btn btn-outline btn-sm" id="faqCloseBtn" type="button">Close</button></div>
+    <div id="faqList"></div>
+  </div>
+</div>
+
+<div class="sticky-bar" id="stickyBar">
+  <div class="sticky-inner">
+    <div class="sticky-total">
+      <small>Estimate Total</small>
+      <strong id="stickyTotalValue">$0.00</strong>
+    </div>
+    <div class="sticky-actions">
+      <button class="btn btn-success btn-sm" id="stickySmsBtn" type="button">Text Quote</button>
+      <button class="btn btn-outline btn-sm" id="stickyPdfBtn" type="button">Quote PDF</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-backdrop" id="unlockModal" hidden>
+  <div class="modal-card" role="dialog" aria-labelledby="unlockTitle">
+    <div class="card-title">
+      <span id="unlockTitle">This is part of Pro</span>
+      <button class="btn btn-outline btn-sm" id="closeUnlockBtn" type="button">Close</button>
+    </div>
+    <p id="upgradeReason">This feature is turned off in the Demo.</p>
+    <p>The Pro version turns on admin mode, Export CSV, texting quotes and reminders, calendar files, and saving reminders and settings. There is no license key to enter.</p>
+    <a class="btn btn-primary" id="buyProBtn" href="https://www.etsy.com/shop/Checkerwear" target="_blank" rel="noopener">Get Pro</a>
+  </div>
+</div>
+
+
+<div class="toast" id="toast"></div>
+
+<div class="faq-panel" id="installHintPanel" hidden>
+  <div class="faq-card" role="dialog" aria-labelledby="installHintTitle">
+    <div class="card-title"><span id="installHintTitle">Install App</span><button class="btn btn-outline btn-sm" id="installHintCloseBtn" type="button">Close</button></div>
+    <p id="installHintText">On iPhone or iPad: tap the Share button, then tap "Add to Home Screen".</p>
+  </div>
+</div>
+
+            <script>
+
+/* ============================================================================
+   WHITE_LABEL_CONFIG — CUSTOMIZE A CLIENT COPY IN UNDER 60 SECONDS
+   Edit the values below, save this single HTML file, and deliver to the tech.
+   Owners can also change every price and text later from Admin Edit in the app.
+   ============================================================================ */
+const APP_VERSION = "1.0.1";
+const APP_BUILD_DATE = "2026-12-28";
+
+
+/* PRO_UPGRADE_URL: the Pro purchase page used by the Demo "Upgrade to Pro" banner link and the Demo upgrade box button. */
+const PRO_UPGRADE_URL = "https://www.etsy.com/shop/Checkerwear";
+
+const WHITE_LABEL_CONFIG = {
+    schemaVersion: "1.4",
+    appVersion: APP_VERSION,
+    appBuildDate: APP_BUILD_DATE,
+    niche: "mobile_auto_detailing",
+    businessName: "Coastline Mobile Detailing",
+    tagline: "Fast 2-Minute On-Site Detailing Estimates",
+    phone: "(555) 018-6240",
+    email: "hello@coastlinemobiledetailing.example",
+    serviceArea: "Greater Metro Area (25-Mile Radius)",
+    accentColor: "#ea580c",
+    logoDataUrl: "",
+    quoteIntro: "Thanks for choosing us. Here is your on-site estimate.",
+    quoteFooter: "This is a quick estimate, not a final invoice.",
+    warrantyTerms: "This estimate is non-binding. It is a quick estimate, not a final invoice, and the final price may change if the vehicle needs more work. Estimate valid for 14 days. Heavy pet hair, severe staining, or biohazard conditions may adjust the final time and price; any change is confirmed with the customer before the work continues. Following local wash-water runoff and stormwater rules, and arranging water and power access, remains the shop's responsibility.",
+    smsTemplate: "Hi {customerName}, here is your mobile detailing estimate from {businessName}:\nQuote #: {quoteNumber}\nVehicle: {vehicle}\nService: {services}\nLabor: {labor} | Parts: {parts} | Callout: {callout}\nDriving Fee: {drivingFee}\nDiscount: {discount}\nEstimated Total: {total} (incl. fees/tax)\n{quoteFooter}\nQuestions? Call {phone}.",
+    reminderTemplate: "Hi {customerName}, this is {businessName}. Reminder: {reminderType} for your {vehicle} on {when}. {note} Call {phone} to schedule.",
+    surveyLink: "",
+    faq: [
+      {
+        q: "Does this work offline?",
+        a: "Yes. This is one file. After it is open on this device, you can build and send quotes without internet. It saves on this device, not on a website."
+      },
+      {
+        q: "Where is my data saved?",
+        a: "On this device, in this browser. That includes your prices, shop text, the quote you are working on, and reminders. It is not uploaded anywhere. Clearing browser data can erase it, so keep a price list backup."
+      },
+      {
+        q: "How do I change prices?",
+        a: "Tap the small green gear at the bottom of the screen, next to FAQ. Enter the admin password. Then change prices and shop text in Edit Prices & Info. Changes save on this device right away. Tap Lock Admin when you are done."
+      },
+      {
+        q: "What if I forget the admin password?",
+        a: "On the password prompt, tap Forgot password, then tap Yes, reset password only. That clears only the password. Your saved prices and text stay. The next time you open Admin, you set a new password."
+      },
+      {
+        q: "How do I send a quote?",
+        a: "Fill in the customer, vehicle, and packages. In Step 4, tap Text Quote to Customer, Copy Quote Text, or Download Quote PDF. The PDF is a quick estimate, not a signed contract, and it is non-binding."
+      },
+      {
+        q: "What does Export CSV include?",
+        a: "One spreadsheet file (CSV) for the current quote, which opens in Excel or Google Sheets. It includes the quote number and date, shop info, customer name, phone, and address, vehicle details, labor, parts, fees, driving fee, discount, shop supplies, tax, totals, notes, photo names, inspection items, and reminders. It does not include the admin password."
+      },
+      {
+        q: "How do reminders and the survey link work?",
+        a: "Open Reminders. Tap a frequency button, such as Follow-Up, Maintenance Wash, or Wax / Sealant Refresh, to set the date. Customer and vehicle fill in from Step 1. Save the reminder, then add it to your calendar or text it. The Customer Survey button also shows a survey link box. Save that link in Admin under Survey / Review Link, or paste it on the reminder."
+      },
+      {
+        q: "How do I back up my prices?",
+        a: "Open Admin, then open Price List Backup. Tap Save Price List Backup to download a file. To put it back, tap Restore Price List Backup and choose that file."
+      },
+      {
+        q: "How do the vehicle sizes change the price?",
+        a: "In Step 1, tap Coupe / Sedan, SUV / Crossover / Minivan, or Full-Size Truck / 3-Row XL. SUVs, crossovers, and minivans start at 1.2 times your labor rate, and full-size trucks and 3-row XL vehicles start at 1.35 times. You can change these in Admin under Vehicle Sizes."
+      },
+      {
+        q: "Is the estimate binding?",
+        a: "No. The quote is a quick, non-binding estimate. Heavy pet hair, severe staining, or biohazard conditions may adjust the final time, so tell the customer and confirm any change before continuing. Following local wash-water runoff and stormwater rules, and arranging water and power access, remains your shop's responsibility. You can change the Warranty & Disclaimer text in Admin."
+      },
+      {
+        q: "How do I charge for products and supplies?",
+        a: "Products added to a package, such as a wax or sealant kit, use your product / supplies markup (30% by default). Shop supplies adds a percent of labor and parts (5% by default). You can change both in Admin under Prices & Rates."
+      }
+    ],
+    reminderPresets: [
+      {
+        id: "follow_up",
+        label: "Follow-Up",
+        amount: 3,
+        unit: "days",
+        kind: "follow_up"
+      },
+      {
+        id: "maintenance_wash",
+        label: "Maintenance Wash",
+        amount: 1,
+        unit: "months",
+        kind: "maintenance_wash"
+      },
+      {
+        id: "wax_sealant_refresh",
+        label: "Wax / Sealant Refresh",
+        amount: 6,
+        unit: "months",
+        kind: "wax_sealant_refresh"
+      },
+      {
+        id: "customer_survey",
+        label: "Customer Survey",
+        amount: 2,
+        unit: "days",
+        kind: "survey"
+      }
+    ],
+    defaultLaborRate: 90,
+    calloutFee: 25,
+    taxRate: 8.25,
+    defaultPartsMarkup: 30,
+    defaultShopSuppliesPct: 5,
+    defaultMpg: 18,
+    defaultGasPrice: 3.95,
+    quoteValidDays: 14,
+    tier2WebhookUrl: "",
+    upgradeUrl: "https://www.etsy.com/shop/Checkerwear",
+    appEdition: "pro",
+    adminPin: "",
+    labels: {
+      tabQuote: "Quote",
+      tabReminders: "Reminders",
+      sectionCustomer: "Step 1: Who is the customer?",
+      sectionJob: "Step 2: Pick a job or enter labor & parts",
+      sectionConditions: "Extra Job Fees",
+      sectionInspection: "Detailing Walk-Around Inspection",
+      sectionMedia: "Step 3: Add photos or notes (optional)",
+      sectionTotal: "Step 4: Review total & send quote",
+      sectionReminders: "Reminder Scheduling",
+      moreDetails: "More details (location, plate, mileage)",
+      feesToggle: "Callout, supplies & tax"
+    },
+    vehicleClasses: [
+      {
+        id: "coupe_sedan",
+        label: "Coupe / Sedan",
+        rateMultiplier: 1.0
+      },
+      {
+        id: "suv_crossover_minivan",
+        label: "SUV / Crossover / Minivan",
+        rateMultiplier: 1.2
+      },
+      {
+        id: "truck_3row_xl",
+        label: "Full-Size Truck / 3-Row XL",
+        rateMultiplier: 1.35
+      }
+    ],
+    presets: [
+      {
+        id: "express_wash",
+        name: "Express Wash & Interior Refresh",
+        description: "Quick exterior wash and interior refresh",
+        hours: 1.5,
+        parts: []
+      },
+      {
+        id: "full_detail",
+        name: "Full Interior & Exterior Detail",
+        description: "Full interior and exterior detail with wax or sealant",
+        hours: 2.75,
+        parts: [
+          {
+            name: "Wax / Sealant Kit",
+            qty: 1,
+            cost: 15
+          }
+        ]
+      },
+      {
+        id: "deep_restoration",
+        name: "Deep Restoration & Paint Enhancement",
+        description: "Deep clean, clay, and paint enhancement",
+        hours: 4.25,
+        parts: [
+          {
+            name: "Clay & Ceramic Sealant Kit",
+            qty: 1,
+            cost: 35
+          }
+        ]
+      }
+    ],
+    conditionMultipliers: [
+      {
+        id: "urgency",
+        label: "Rush / After-Hours",
+        type: "flat",
+        value: 45,
+        note: "+$45 flat"
+      },
+      {
+        id: "pet_hair",
+        label: "Heavy Pet Hair",
+        type: "labor_pct",
+        value: 20,
+        note: "+20% labor"
+      },
+      {
+        id: "staining",
+        label: "Severe Staining",
+        type: "labor_pct",
+        value: 15,
+        note: "+15% labor"
+      },
+      {
+        id: "no_water_power",
+        label: "No Water / Power On Site",
+        type: "flat",
+        value: 25,
+        note: "+$25 flat"
+      }
+    ],
+    inspectionItems: [
+      "Paint & Clear Coat",
+      "Swirls / Scratches / Oxidation",
+      "Wheels & Tires",
+      "Trim & Plastics",
+      "Glass & Headlights",
+      "Seats & Upholstery",
+      "Carpets & Floor Mats",
+      "Odor / Pet Hair / Stains"
+    ]
+  };
+
+
+function storageGet(key) {
+  return null;
+}
+
+const CONFIG_SCHEMA = 2;
+
+let settings = loadSettings();
+let currentQuote = createBlankQuote();
+let reminders = loadReminders();
+let mediaRecorder = null;
+let recordingChunks = [];
+let isRecording = false;
+
+function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+function mergeSettings(parsed) {
+  const base = deepClone(WHITE_LABEL_CONFIG);
+  const merged = Object.assign(base, parsed || {});
+  merged.labels = Object.assign(deepClone(WHITE_LABEL_CONFIG.labels), (parsed && parsed.labels) || {});
+  if (!Array.isArray(merged.vehicleClasses) || !merged.vehicleClasses.length) merged.vehicleClasses = deepClone(WHITE_LABEL_CONFIG.vehicleClasses);
+  merged.vehicleClasses = merged.vehicleClasses.filter(function(vc) {
+    return vc && vc.id !== "euro";
+  });
+  if (!merged.vehicleClasses.length) merged.vehicleClasses = deepClone(WHITE_LABEL_CONFIG.vehicleClasses);
+  const oldDefaultPresetIds = ["brakes_front", "alternator", "starter", "battery", "obd_diag", "serp_belt", "plugs_coils", "oil_service"];
+  if (Array.isArray(merged.presets) && merged.presets.length === 8 && oldDefaultPresetIds.every(function(id) { return merged.presets.some(function(pr) { return pr.id === id; }); })) {
+    merged.presets = deepClone(WHITE_LABEL_CONFIG.presets);
+  }
+  if (!Array.isArray(merged.presets)) merged.presets = deepClone(WHITE_LABEL_CONFIG.presets);
+  if (!Array.isArray(merged.conditionMultipliers)) merged.conditionMultipliers = deepClone(WHITE_LABEL_CONFIG.conditionMultipliers);
+  if (!Array.isArray(merged.inspectionItems)) merged.inspectionItems = deepClone(WHITE_LABEL_CONFIG.inspectionItems);
+  if (!parsed || !parsed.accentColor || parsed.accentColor === "#1f4e79") merged.accentColor = "#ea580c";
+  if (merged.labels.tabReminders === "Reminders") merged.labels.tabReminders = "Reminders & Inspection";
+  if (merged.labels.sectionJob === "Job, Labor & Parts") merged.labels.sectionJob = "Job, Labor, Parts & Driving Fee";
+  if (merged.labels.sectionTotal === "Total & Send") merged.labels.sectionTotal = "Total, Discount & Send";
+  const labelUpgrades = {
+    sectionCustomer: ["Customer & Vehicle", "Step 1: Who is the customer?"],
+    sectionJob: ["Job, Labor & Parts", "Job, Labor, Parts & Driving Fee", "Step 2: Pick a job or enter labor & parts"],
+    sectionConditions: ["Conditions & Surcharges", "Extra Job Fees"],
+    sectionMedia: ["Photos, Voice & Signature", "Step 3: Add photos or notes (optional)"],
+    sectionTotal: ["Total & Send", "Total, Discount & Send", "Step 4: Review total & send quote"]
+  };
+  Object.keys(labelUpgrades).forEach(function(k) {
+    const choices = labelUpgrades[k];
+    if (choices.indexOf(merged.labels[k]) >= 0) merged.labels[k] = choices[choices.length - 1];
+  });
+  if (merged.defaultMpg == null) merged.defaultMpg = 18;
+  if (merged.defaultGasPrice == null) merged.defaultGasPrice = 3.95;
+  merged.appEdition = WHITE_LABEL_CONFIG.appEdition === "pro" ? "pro" : "free";
+  merged.labels.tabQuote = "Quote";
+  merged.labels.tabReminders = "Reminders";
+  merged.configSchema = CONFIG_SCHEMA;
+  if (merged.quoteValidDays == null) merged.quoteValidDays = 14;
+  if (merged.surveyLink == null) merged.surveyLink = "";
+  if (!Array.isArray(merged.reminderPresets) || !merged.reminderPresets.length) merged.reminderPresets = deepClone(WHITE_LABEL_CONFIG.reminderPresets);
+  if (!Array.isArray(merged.faq) || !merged.faq.length) merged.faq = deepClone(WHITE_LABEL_CONFIG.faq);
+  if (merged.quoteFooter === "Reply YES to approve and lock in your spot.") merged.quoteFooter = WHITE_LABEL_CONFIG.quoteFooter;
+  // v2.6.0: refresh saved FAQ answers only when they still match an earlier default.
+  const OLD_DEFAULT_FAQ_ANSWERS = {
+    "How do I change prices?": ["Tap the small green Admin button at the bottom of the screen, next to FAQ. Then change prices and shop text in Edit Prices & Info. Changes save on this device right away. Tap Lock Admin when you are done.", "Tap the small gear marked Admin. Enter the admin password. Then change prices and shop text in Edit Prices & Info. Changes save on this device right away. Tap Lock Admin when you are done."],
+    "What does Export CSV include?": ["One file for the current quote. It includes the quote number and date, shop info, customer name, phone, and address, vehicle details, labor, parts, fees, driving fee, discount, shop supplies, tax, totals, notes, photo names, inspection items, and reminders. It does not include the admin password."]
+  };
+  if (Array.isArray(merged.faq)) {
+    merged.faq = merged.faq.map(function(item) {
+      if (!item || !OLD_DEFAULT_FAQ_ANSWERS[item.q]) return item;
+      if (OLD_DEFAULT_FAQ_ANSWERS[item.q].indexOf(item.a) < 0) return item;
+      const fresh = WHITE_LABEL_CONFIG.faq.filter(function(f) { return f.q === item.q; })[0];
+      return fresh ? { q: item.q, a: fresh.a } : item;
+    });
+  }
+  if (merged.labels) delete merged.labels.signatureToggle;
+  return merged;
+}
+
+function loadSettings() {
+  return mergeSettings(null);
+}
+
+
+function loadReminders() {
+  return [];
+}
+
+
+function generateQuoteNumber() {
+  const d = new Date();
+  const y = String(d.getFullYear()).slice(-2);
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  const rand = Math.floor(100 + Math.random() * 900);
+  return "MDT-" + y + m + day + "-" + rand;
+}
+
+function blankInspection() {
+  return (settings.inspectionItems || []).map(function(name) {
+    return { name: name, status: "", note: "" };
+  });
+}
+
+function createBlankQuote() {
+  const classes = settings.vehicleClasses || WHITE_LABEL_CONFIG.vehicleClasses;
+  return {
+    id: "q_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
+    quoteNumber: generateQuoteNumber(),
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    status: "Draft",
+    customer: { name: "", phone: "", location: "", address: "" },
+    vehicle: { ymm: "", vin: "", plate: "", mileage: "", symptom: "", classId: classes[0].id },
+    labor: [],
+    parts: [],
+    activeMultipliers: [],
+    calloutFee: Number(settings.calloutFee) || 0,
+    driveMiles: 0,
+    driveRoundTrip: true,
+    driveMpg: Number(settings.defaultMpg) || 18,
+    driveGasPrice: Number(settings.defaultGasPrice) || 3.95,
+    driveOverride: "",
+    discountType: "amount",
+    discountValue: 0,
+    discountLabel: "",
+    shopSuppliesPct: Number(settings.defaultShopSuppliesPct) || 0,
+    taxMode: "parts",
+    inspection: blankInspection(),
+    techNotes: "",
+    photos: [],
+    voiceNotes: [],
+  };
+}
+
+
+
+
+
+
+
+function syncInspectionLabels() {
+  const items = settings.inspectionItems || [];
+  const prev = currentQuote.inspection || [];
+  currentQuote.inspection = items.map(function(name, i) {
+    const old = prev[i] || {};
+    return { name: name, status: old.status || "", note: old.note || "" };
+  });
+}
+
+function getEffectiveLaborRate() {
+  const vc = settings.vehicleClasses.find(function(c) { return c.id === currentQuote.vehicle.classId; }) || settings.vehicleClasses[0];
+  return Math.round((Number(settings.defaultLaborRate) || 0) * (vc ? Number(vc.rateMultiplier) || 1 : 1) * 100) / 100;
+}
+
+function calculateTotals(q) {
+  const quote = q || currentQuote;
+  const vc = settings.vehicleClasses.find(function(c) { return c.id === quote.vehicle.classId; }) || settings.vehicleClasses[0];
+  const laborRate = Math.round((Number(settings.defaultLaborRate) || 0) * (vc ? Number(vc.rateMultiplier) || 1 : 1) * 100) / 100;
+
+  let baseLaborHours = 0;
+  (quote.labor || []).forEach(function(item) { baseLaborHours += Math.max(0, Number(item.hours) || 0); });
+  const baseLaborTotal = baseLaborHours * laborRate;
+
+  let laborPctBoost = 0;
+  let flatSurcharges = 0;
+  (quote.activeMultipliers || []).forEach(function(mid) {
+    const m = settings.conditionMultipliers.find(function(x) { return x.id === mid; });
+    if (!m) return;
+    if (m.type === "labor_pct") laborPctBoost += Number(m.value) || 0;
+    else flatSurcharges += Number(m.value) || 0;
+  });
+  const conditionLaborAdd = baseLaborTotal * (laborPctBoost / 100);
+  const laborSubtotal = baseLaborTotal + conditionLaborAdd;
+
+  let partsSubtotal = 0;
+  (quote.parts || []).forEach(function(p) {
+    const qty = Math.max(0, Number(p.qty) || 0);
+    const cost = Math.max(0, Number(p.cost) || 0);
+    const markup = Math.max(0, Number(p.markup) || 0);
+    partsSubtotal += qty * cost * (1 + markup / 100);
+  });
+
+  const callout = Math.max(0, Number(quote.calloutFee) || 0);
+  const suppliesPct = Math.max(0, Number(quote.shopSuppliesPct) || 0);
+  const shopSupplies = (laborSubtotal + partsSubtotal) * (suppliesPct / 100);
+  const taxRate = Math.max(0, Number(settings.taxRate) || 0) / 100;
+  let taxAmount = 0;
+  if (quote.taxMode === "parts") taxAmount = partsSubtotal * taxRate;
+  else if (quote.taxMode === "all") taxAmount = (partsSubtotal + laborSubtotal + shopSupplies) * taxRate;
+
+  const miles = Math.max(0, Number(quote.driveMiles) || 0);
+  const roundTrip = quote.driveRoundTrip !== false;
+  const mpg = Math.max(0.1, Number(quote.driveMpg) || Number(settings.defaultMpg) || 18);
+  const gasPrice = Math.max(0, Number(quote.driveGasPrice) || 0);
+  const tripMiles = miles * (roundTrip ? 2 : 1);
+  let drivingFee = miles > 0 ? Math.round(((tripMiles / mpg) * gasPrice) * 100) / 100 : 0;
+  const overrideRaw = quote.driveOverride;
+  const hasOverride = overrideRaw !== "" && overrideRaw != null && !isNaN(Number(overrideRaw));
+  if (hasOverride) drivingFee = Math.max(0, Math.round(Number(overrideRaw) * 100) / 100);
+  const drivingBreakdown = hasOverride
+    ? "Dollar override = $" + drivingFee.toFixed(2)
+    : tripMiles + " mi " + (roundTrip ? "round trip" : "one-way") + " @ " + mpg + " mpg x $" + gasPrice.toFixed(2) + "/gal = $" + drivingFee.toFixed(2);
+
+  const subtotalBeforeDiscount = laborSubtotal + partsSubtotal + callout + flatSurcharges + shopSupplies + taxAmount + drivingFee;
+  const discountType = quote.discountType === "percent" ? "percent" : "amount";
+  const discountValue = Math.max(0, Number(quote.discountValue) || 0);
+  let discountAmount = discountType === "percent" ? subtotalBeforeDiscount * (discountValue / 100) : discountValue;
+  discountAmount = Math.round(Math.min(subtotalBeforeDiscount, discountAmount) * 100) / 100;
+  const grandTotal = Math.max(0, Math.round((subtotalBeforeDiscount - discountAmount) * 100) / 100);
+  return {
+    drivingFee: drivingFee,
+    drivingBreakdown: drivingBreakdown,
+    driveMiles: miles,
+    driveRoundTrip: roundTrip,
+    subtotalBeforeDiscount: subtotalBeforeDiscount,
+    discountAmount: discountAmount,
+    discountType: discountType,
+    discountLabel: quote.discountLabel || "",
+    laborRate: laborRate,
+    baseLaborHours: baseLaborHours,
+    baseLaborTotal: baseLaborTotal,
+    conditionLaborAdd: conditionLaborAdd,
+    laborSubtotal: laborSubtotal,
+    partsSubtotal: partsSubtotal,
+    callout: callout,
+    flatSurcharges: flatSurcharges,
+    shopSupplies: shopSupplies,
+    taxAmount: taxAmount,
+    grandTotal: grandTotal
+  };
+}
+
+function money(n) { return "$" + (Number(n) || 0).toFixed(2); }
+
+function esc(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(function() { el.classList.remove("show"); }, 2400);
+}
+
+function labelText(key) {
+  return (settings.labels && settings.labels[key]) || (WHITE_LABEL_CONFIG.labels[key] || key);
+}
+
+function applyLabels() {
+  document.querySelectorAll("[data-label]").forEach(function(el) {
+    el.textContent = labelText(el.getAttribute("data-label"));
+  });
+}
+
+
+function isProUnlocked() {
+  return String(settings.appEdition || "free").toLowerCase() === "pro";
+}
+
+function updateTierBadge() {
+  const badge = document.getElementById("tierBadgeBtn");
+  const unlockBtn = document.getElementById("unlockProBtn");
+  if (!badge) {
+    const proNow = isProUnlocked();
+    if (unlockBtn && proNow) unlockBtn.remove();
+    document.body.classList.toggle("tier0", !proNow);
+    applyTierLocks();
+    return;
+  }
+  const pro = isProUnlocked();
+  badge.textContent = pro ? "Pro" : "Free";
+  badge.classList.toggle("pro", pro);
+  if (unlockBtn && pro) unlockBtn.remove();
+  else if (unlockBtn) unlockBtn.hidden = false;
+  document.body.classList.toggle("tier0", !pro);
+  applyTierLocks();
+}
+
+function setUpgradeBubble(el, locked) {
+  if (!el) return;
+  el.classList.toggle("locked-upgrade", !!locked);
+  if (locked) el.setAttribute("aria-disabled", "true");
+  else el.removeAttribute("aria-disabled");
+  let bubble = null;
+  for (let i = 0; i < el.children.length; i++) {
+    if (el.children[i].classList && el.children[i].classList.contains("upgrade-bubble")) bubble = el.children[i];
+  }
+  if (locked && !bubble) {
+    bubble = document.createElement("span");
+    bubble.className = "upgrade-bubble";
+    bubble.textContent = "Upgrade";
+    el.appendChild(bubble);
+  }
+  if (!locked && bubble) bubble.remove();
+}
+
+const DEMO_LOCKED_SELECTOR = "#adminToggleBtn, #exportQuoteCsvBtn, #smsQuoteBtn, #stickySmsBtn, #saveReminderBtn";
+
+function applyDemoLocks() {
+  document.querySelectorAll(DEMO_LOCKED_SELECTOR).forEach(function(btn) { setUpgradeBubble(btn, true); });
+}
+
+function applyTierLocks() {
+  applyDemoLocks();
+}
+
+function renderPresetLockMarks() {
+  const locked = !isProUnlocked();
+  document.querySelectorAll(".preset-chip").forEach(function(btn, idx) {
+    const mark = btn.querySelector(".lock-mark");
+    if (mark) mark.remove();
+    const dim = locked && idx >= 2;
+    btn.classList.toggle("locked-upgrade", dim);
+    if (dim) btn.setAttribute("aria-disabled", "true");
+    else btn.removeAttribute("aria-disabled");
+    const bubble = btn.querySelector(".upgrade-bubble");
+    if (bubble) bubble.remove();
+  });
+}
+
+function openUnlockModal(reason) {
+  const modal = document.getElementById("unlockModal");
+  modal.hidden = false;
+  const reasonEl = document.getElementById("upgradeReason");
+  if (reasonEl) reasonEl.textContent = reason || "This feature is part of Pro.";
+  const buy = document.getElementById("buyProBtn");
+  if (buy) buy.href = PRO_UPGRADE_URL;
+}
+
+function closeUnlockModal() {
+  document.getElementById("unlockModal").hidden = true;
+}
+
+function gateLockedClicks(e) {
+  const t0 = e.target;
+  if (t0 && t0.closest && !t0.closest("#unlockModal") && t0.closest(DEMO_LOCKED_SELECTOR)) {
+    e.preventDefault();
+    e.stopPropagation();
+    openUnlockModal("This feature is turned off in the Demo. It is included in Pro.");
+  }
+}
+
+function gateLockedFocus(e) {
+}
+
+function applyBranding() {
+  document.documentElement.style.setProperty("--accent", settings.accentColor || "#ea580c");
+  document.getElementById("headerBizName").textContent = settings.businessName || "Mobile Detailing Quote Pro";
+  document.getElementById("headerTagline").textContent = settings.tagline || "";
+  document.title = "Free Car Detailing Quote App Demo | Mobile Detailing"; /* hosted Demo: keep the SEO title */
+  const logoEl = document.getElementById("headerLogo");
+  if (settings.logoDataUrl) {
+    logoEl.innerHTML = '<img src="' + settings.logoDataUrl + '" alt="Logo">';
+  } else {
+    const initials = (settings.businessName || "AD").split(/\s+/).map(function(w) { return w[0] || ""; }).join("").slice(0, 2).toUpperCase();
+    logoEl.textContent = initials || "AD";
+  }
+  document.getElementById("taxRateDisplay").textContent = String(settings.taxRate);
+  const ver = "v" + APP_VERSION;
+  const badge = document.getElementById("appVersionBadge");
+  if (badge) badge.textContent = ver;
+  const foot = document.getElementById("appVersionFooter");
+  if (foot) foot.textContent = ver;
+  document.getElementById("quoteIntroText").textContent = settings.quoteIntro || "";
+  applyLabels();
+  updateTierBadge();
+}
+
+function renderVehicleClasses() {
+  const grid = document.getElementById("vehicleClassGrid");
+  grid.innerHTML = settings.vehicleClasses.map(function(vc) {
+    const rate = Math.round((Number(settings.defaultLaborRate) || 0) * (Number(vc.rateMultiplier) || 1));
+    const active = currentQuote.vehicle.classId === vc.id ? " active" : "";
+    return '<button type="button" class="class-btn' + active + '" data-class-id="' + esc(vc.id) + '">' + esc(vc.label) + '<span>$' + rate + '/hr</span></button>';
+  }).join("");
+  grid.querySelectorAll(".class-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      currentQuote.vehicle.classId = btn.getAttribute("data-class-id");
+      renderVehicleClasses();
+      renderLaborList();
+      updateTotalsUI();
+    });
+  });
+}
+
+function renderPresets() {
+  const grid = document.getElementById("presetGrid");
+  grid.innerHTML = settings.presets.map(function(p) {
+    return '<button type="button" class="preset-chip" data-preset-id="' + esc(p.id) + '">' +
+      '<strong>+ ' + esc(p.name) + '</strong>' +
+      '<small>' + esc(p.hours) + ' hr' + (p.description ? " · " + esc(p.description) : "") + '</small>' +
+      '</button>';
+  }).join("");
+  renderPresetLockMarks();
+  grid.querySelectorAll(".preset-chip").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      const preset = settings.presets.find(function(x) { return x.id === btn.getAttribute("data-preset-id"); });
+      if (!preset) return;
+      currentQuote.labor.push({ id: "l_" + Date.now() + Math.random(), desc: preset.name, hours: Number(preset.hours) || 0 });
+      (preset.parts || []).forEach(function(pt) {
+        currentQuote.parts.push({
+          id: "p_" + Date.now() + Math.random(),
+          name: pt.name,
+          qty: pt.qty,
+          cost: pt.cost,
+          markup: Number(settings.defaultPartsMarkup) || 0
+        });
+      });
+      renderLaborList();
+      renderPartsList();
+      updateTotalsUI();
+      showToast("Added " + preset.name);
+    });
+  });
+}
+
+function renderLaborList() {
+  const rate = getEffectiveLaborRate();
+  document.getElementById("activeRateHint").textContent = money(rate) + "/hr";
+  const wrap = document.getElementById("laborList");
+  if (!currentQuote.labor.length) {
+    wrap.innerHTML = '<p class="muted" style="margin:0 0 6px;">Tap a job above to add labor and typical parts.</p>';
+    return;
+  }
+  wrap.innerHTML = currentQuote.labor.map(function(item, idx) {
+    const lineAmt = (Number(item.hours) || 0) * rate;
+    return '<div class="line-item"><div class="line-item-top">' +
+      '<input type="text" value="' + esc(item.desc) + '" placeholder="Labor" data-labor-desc="' + idx + '">' +
+      '<button type="button" class="btn btn-danger btn-sm" data-labor-del="' + idx + '">X</button></div>' +
+      '<div class="labor-nums">' +
+        '<div class="field" style="margin:0;"><label>Hours</label><input type="number" step="0.1" min="0" value="' + item.hours + '" data-labor-hrs="' + idx + '"></div>' +
+        '<div class="field" style="margin:0;"><label>Rate</label><input type="text" value="' + money(rate) + '/hr" disabled></div>' +
+        '<div class="line-total">' + money(lineAmt) + '</div>' +
+      '</div></div>';
+  }).join("");
+  wrap.querySelectorAll("[data-labor-desc]").forEach(function(inp) {
+    inp.addEventListener("input", function() {
+      currentQuote.labor[Number(inp.getAttribute("data-labor-desc"))].desc = inp.value;
+    });
+  });
+  wrap.querySelectorAll("[data-labor-hrs]").forEach(function(inp) {
+    inp.addEventListener("input", function() {
+      const i = Number(inp.getAttribute("data-labor-hrs"));
+      currentQuote.labor[i].hours = Math.max(0, Number(inp.value) || 0);
+      const totEl = inp.closest(".line-item").querySelector(".line-total");
+      if (totEl) totEl.textContent = money(currentQuote.labor[i].hours * getEffectiveLaborRate());
+      updateTotalsUI();
+    });
+  });
+  wrap.querySelectorAll("[data-labor-del]").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      currentQuote.labor.splice(Number(btn.getAttribute("data-labor-del")), 1);
+      renderLaborList();
+      updateTotalsUI();
+    });
+  });
+}
+
+function renderPartsList() {
+  setTimeout(function() { if (typeof applyTierLocks === "function") applyTierLocks(); }, 0);
+  const wrap = document.getElementById("partsList");
+  if (!currentQuote.parts.length) { wrap.innerHTML = ""; return; }
+  wrap.innerHTML = currentQuote.parts.map(function(p, idx) {
+    const lineAmt = (Number(p.qty) || 0) * (Number(p.cost) || 0) * (1 + (Number(p.markup) || 0) / 100);
+    return '<div class="line-item"><div class="line-item-top">' +
+      '<input type="text" value="' + esc(p.name) + '" placeholder="Part" data-part-name="' + idx + '">' +
+      '<button type="button" class="btn btn-danger btn-sm" data-part-del="' + idx + '">X</button></div>' +
+      '<div class="line-item-nums">' +
+        '<div class="field" style="margin:0;"><label>Qty</label><input type="number" step="1" min="0" value="' + p.qty + '" data-part-qty="' + idx + '"></div>' +
+        '<div class="field" style="margin:0;"><label>Cost ($)</label><input type="number" step="0.01" min="0" value="' + p.cost + '" data-part-cost="' + idx + '"></div>' +
+        '<div class="field" style="margin:0;"><label>Markup %</label><input type="number" step="1" min="0" value="' + p.markup + '" data-part-markup="' + idx + '"></div>' +
+        '<div class="line-total">' + money(lineAmt) + '</div>' +
+      '</div></div>';
+  }).join("");
+  wrap.querySelectorAll("[data-part-name]").forEach(function(inp) {
+    inp.addEventListener("input", function() {
+      currentQuote.parts[Number(inp.getAttribute("data-part-name"))].name = inp.value;
+    });
+  });
+  ["qty", "cost", "markup"].forEach(function(prop) {
+    wrap.querySelectorAll("[data-part-" + prop + "]").forEach(function(inp) {
+      inp.addEventListener("input", function() {
+        const i = Number(inp.getAttribute("data-part-" + prop));
+        currentQuote.parts[i][prop] = Math.max(0, Number(inp.value) || 0);
+        const p = currentQuote.parts[i];
+        const amt = Math.max(0, Number(p.qty) || 0) * Math.max(0, Number(p.cost) || 0) * (1 + Math.max(0, Number(p.markup) || 0) / 100);
+        const totEl = inp.closest(".line-item").querySelector(".line-total");
+        if (totEl) totEl.textContent = money(amt);
+        updateTotalsUI();
+      });
+    });
+  });
+  wrap.querySelectorAll("[data-part-del]").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      currentQuote.parts.splice(Number(btn.getAttribute("data-part-del")), 1);
+      renderPartsList();
+      updateTotalsUI();
+    });
+  });
+}
+
+function multiplierNote(m) {
+  if (m.type === "labor_pct") return "+" + (Number(m.value) || 0) + "% labor";
+  return "+" + money(m.value) + " flat";
+}
+
+function renderMultipliers() {
+  const grid = document.getElementById("multiplierGrid");
+  grid.innerHTML = settings.conditionMultipliers.map(function(m) {
+    const checked = currentQuote.activeMultipliers.indexOf(m.id) >= 0;
+    return '<label class="mult-card' + (checked ? " active" : "") + '">' +
+      '<input type="checkbox" ' + (checked ? "checked" : "") + ' data-mult-id="' + esc(m.id) + '">' +
+      '<div class="mult-info"><strong>' + esc(m.label) + '</strong><small>' + esc(multiplierNote(m)) + '</small></div></label>';
+  }).join("");
+  grid.querySelectorAll("[data-mult-id]").forEach(function(chk) {
+    chk.addEventListener("change", function() {
+      const id = chk.getAttribute("data-mult-id");
+      const idx = currentQuote.activeMultipliers.indexOf(id);
+      if (chk.checked && idx < 0) currentQuote.activeMultipliers.push(id);
+      if (!chk.checked && idx >= 0) currentQuote.activeMultipliers.splice(idx, 1);
+      chk.closest(".mult-card").classList.toggle("active", chk.checked);
+      updateTotalsUI();
+    });
+  });
+}
+
+function renderInspection() {
+  const wrap = document.getElementById("inspectionList");
+  wrap.innerHTML = currentQuote.inspection.map(function(item, idx) {
+    return '<div class="inspect-row">' +
+      '<div class="inspect-name">' + esc(item.name) + '</div>' +
+      '<div class="inspect-pills">' +
+        '<button type="button" class="pill-btn pass' + (item.status === "Pass" ? " active" : "") + '" data-insp-idx="' + idx + '" data-insp-val="Pass">Pass</button>' +
+        '<button type="button" class="pill-btn attn' + (item.status === "Attention" ? " active" : "") + '" data-insp-idx="' + idx + '" data-insp-val="Attention">Watch</button>' +
+        '<button type="button" class="pill-btn fail' + (item.status === "Urgent" ? " active" : "") + '" data-insp-idx="' + idx + '" data-insp-val="Urgent">Urgent</button>' +
+      '</div>' +
+      '<input type="text" placeholder="Note" value="' + esc(item.note) + '" data-insp-note="' + idx + '">' +
+    '</div>';
+  }).join("");
+  wrap.querySelectorAll("[data-insp-val]").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      const i = Number(btn.getAttribute("data-insp-idx"));
+      const val = btn.getAttribute("data-insp-val");
+      currentQuote.inspection[i].status = currentQuote.inspection[i].status === val ? "" : val;
+      renderInspection();
+    });
+  });
+  wrap.querySelectorAll("[data-insp-note]").forEach(function(inp) {
+    inp.addEventListener("input", function() {
+      currentQuote.inspection[Number(inp.getAttribute("data-insp-note"))].note = inp.value;
+    });
+  });
+}
+
+function renderVoiceNotes() {
+  const wrap = document.getElementById("voiceNotesList");
+  if (!currentQuote.voiceNotes.length) { wrap.innerHTML = ""; return; }
+  wrap.innerHTML = currentQuote.voiceNotes.map(function(vn, idx) {
+    const url = vn.blob ? URL.createObjectURL(vn.blob) : (vn.dataUrl || "");
+    return '<div class="voice-item"><span style="font-size:12px; font-weight:800;">Note #' + (idx + 1) + '</span>' +
+      '<audio controls src="' + url + '"></audio>' +
+      '<button type="button" class="btn btn-danger btn-sm" data-voice-del="' + idx + '">Delete</button></div>';
+  }).join("");
+  wrap.querySelectorAll("[data-voice-del]").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      currentQuote.voiceNotes.splice(Number(btn.getAttribute("data-voice-del")), 1);
+      renderVoiceNotes();
+    });
+  });
+}
+
+function renderPhotos() {
+  const grid = document.getElementById("photoGrid");
+  if (!currentQuote.photos.length) { grid.innerHTML = ""; return; }
+  grid.innerHTML = currentQuote.photos.map(function(ph, idx) {
+    return '<div class="photo-card"><img src="' + ph.dataUrl + '" alt="Photo">' +
+      '<div class="photo-meta"><span>Photo</span>' +
+      '<button type="button" class="btn btn-danger btn-sm" style="min-height:28px; padding:2px 8px;" data-photo-del="' + idx + '">Remove</button></div></div>';
+  }).join("");
+  grid.querySelectorAll("[data-photo-del]").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      currentQuote.photos.splice(Number(btn.getAttribute("data-photo-del")), 1);
+      renderPhotos();
+    });
+  });
+}
+
+function updateTotalsUI() {
+  const t = calculateTotals(currentQuote);
+  let rows = "";
+  rows += '<div class="summary-row"><span>Labor (' + t.baseLaborHours.toFixed(1) + ' hrs @ ' + money(t.laborRate) + '/hr)</span><span>' + money(t.baseLaborTotal) + '</span></div>';
+  if (t.conditionLaborAdd > 0) rows += '<div class="summary-row"><span>Extra labor for job conditions</span><span>' + money(t.conditionLaborAdd) + '</span></div>';
+  rows += '<div class="summary-row"><span>Parts</span><span>' + money(t.partsSubtotal) + '</span></div>';
+  if (t.callout > 0) rows += '<div class="summary-row"><span>Callout / Fuel</span><span>' + money(t.callout) + '</span></div>';
+  if (t.drivingFee > 0) rows += '<div class="summary-row"><span>Driving Fee</span><span>' + money(t.drivingFee) + '</span></div>';
+  if (t.flatSurcharges > 0) rows += '<div class="summary-row"><span>Extra job fees</span><span>' + money(t.flatSurcharges) + '</span></div>';
+  if (t.shopSupplies > 0) rows += '<div class="summary-row"><span>Shop supplies</span><span>' + money(t.shopSupplies) + '</span></div>';
+  rows += '<div class="summary-row"><span>Sales tax</span><span>' + money(t.taxAmount) + '</span></div>';
+  if (t.discountAmount > 0) rows += '<div class="summary-row"><span>Discount' + (t.discountLabel ? " (" + esc(t.discountLabel) + ")" : "") + '</span><span>-' + money(t.discountAmount) + '</span></div>';
+  rows += '<div class="summary-row grand"><span>Estimated Total</span><span>' + money(t.grandTotal) + '</span></div>';
+  const bd = document.getElementById("driveBreakdown");
+  if (bd) bd.textContent = t.drivingBreakdown;
+  document.getElementById("summaryBox").innerHTML = rows;
+  document.getElementById("stickyTotalValue").textContent = money(t.grandTotal);
+}
+
+function syncFormFromQuote() {
+  document.getElementById("quoteNumberLabel").textContent = currentQuote.quoteNumber;
+  document.getElementById("custName").value = currentQuote.customer.name || "";
+  document.getElementById("custPhone").value = currentQuote.customer.phone || "";
+  document.getElementById("custLocation").value = currentQuote.customer.location || "";
+  if (document.getElementById("custAddress")) document.getElementById("custAddress").value = currentQuote.customer.address || "";
+  document.getElementById("vehYMM").value = currentQuote.vehicle.ymm || "";
+  document.getElementById("vehVin").value = currentQuote.vehicle.vin || "";
+  document.getElementById("vehPlate").value = currentQuote.vehicle.plate || "";
+  document.getElementById("vehMileage").value = currentQuote.vehicle.mileage || "";
+  document.getElementById("vehSymptom").value = currentQuote.vehicle.symptom || "";
+  document.getElementById("calloutFeeInput").value = currentQuote.calloutFee;
+  document.getElementById("shopSuppliesInput").value = currentQuote.shopSuppliesPct;
+  document.getElementById("taxToggle").value = currentQuote.taxMode || "parts";
+  document.getElementById("techNotes").value = currentQuote.techNotes || "";
+  document.getElementById("driveMiles").value = currentQuote.driveMiles || 0;
+  document.getElementById("driveRoundTrip").checked = currentQuote.driveRoundTrip !== false;
+  document.getElementById("driveMpg").value = currentQuote.driveMpg || settings.defaultMpg || 18;
+  document.getElementById("driveGasPrice").value = currentQuote.driveGasPrice != null ? currentQuote.driveGasPrice : (settings.defaultGasPrice || 3.95);
+  document.getElementById("driveOverride").value = currentQuote.driveOverride != null ? currentQuote.driveOverride : "";
+  document.getElementById("discountType").value = currentQuote.discountType === "percent" ? "percent" : "amount";
+  document.getElementById("discountValue").value = currentQuote.discountValue || 0;
+  document.getElementById("discountLabel").value = currentQuote.discountLabel || "";
+  renderVehicleClasses();
+  renderPresets();
+  renderLaborList();
+  renderPartsList();
+  renderMultipliers();
+  renderInspection();
+  renderVoiceNotes();
+  renderPhotos();
+  updateTotalsUI();
+}
+
+function captureFormIntoQuote() {
+  currentQuote.customer.name = document.getElementById("custName").value.trim();
+  currentQuote.customer.phone = document.getElementById("custPhone").value.trim();
+  currentQuote.customer.location = document.getElementById("custLocation").value.trim();
+  if (document.getElementById("custAddress")) currentQuote.customer.address = document.getElementById("custAddress").value.trim();
+  currentQuote.vehicle.ymm = document.getElementById("vehYMM").value.trim();
+  currentQuote.vehicle.vin = document.getElementById("vehVin").value.trim();
+  currentQuote.vehicle.plate = document.getElementById("vehPlate").value.trim();
+  currentQuote.vehicle.mileage = document.getElementById("vehMileage").value.trim();
+  currentQuote.vehicle.symptom = document.getElementById("vehSymptom").value.trim();
+  currentQuote.calloutFee = Number(document.getElementById("calloutFeeInput").value) || 0;
+  currentQuote.shopSuppliesPct = Number(document.getElementById("shopSuppliesInput").value) || 0;
+  currentQuote.taxMode = document.getElementById("taxToggle").value;
+  currentQuote.techNotes = document.getElementById("techNotes").value.trim();
+  currentQuote.driveMiles = Number(document.getElementById("driveMiles").value) || 0;
+  currentQuote.driveRoundTrip = document.getElementById("driveRoundTrip").checked;
+  currentQuote.driveMpg = Number(document.getElementById("driveMpg").value) || Number(settings.defaultMpg) || 18;
+  currentQuote.driveGasPrice = Number(document.getElementById("driveGasPrice").value) || 0;
+  currentQuote.driveOverride = document.getElementById("driveOverride").value;
+  currentQuote.discountType = document.getElementById("discountType").value === "percent" ? "percent" : "amount";
+  currentQuote.discountValue = Number(document.getElementById("discountValue").value) || 0;
+  currentQuote.discountLabel = document.getElementById("discountLabel").value.trim();
+}
+
+async function toggleVoiceRecording() {
+  const btn = document.getElementById("recordVoiceBtn");
+  const ind = document.getElementById("recIndicator");
+  if (isRecording && mediaRecorder) {
+    mediaRecorder.stop();
+    isRecording = false;
+    btn.textContent = "Record Voice Note";
+    ind.classList.remove("active");
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+    showToast("Audio recording not supported in this browser");
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recordingChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = function(e) { if (e.data && e.data.size > 0) recordingChunks.push(e.data); };
+    mediaRecorder.onstop = function() {
+      const blob = new Blob(recordingChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+      stream.getTracks().forEach(function(t) { t.stop(); });
+      currentQuote.voiceNotes.push({ id: "vn_" + Date.now(), blob: blob });
+      renderVoiceNotes();
+      showToast("Voice note saved on this device");
+    };
+    mediaRecorder.start();
+    isRecording = true;
+    btn.textContent = "Stop Recording";
+    ind.classList.add("active");
+  } catch (err) {
+    showToast("Microphone permission denied or unavailable");
+  }
+}
+
+function startDictation() {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) { showToast("Dictation is not available here. Use Record Voice Note instead."); return; }
+  try {
+    const rec = new SpeechRec();
+    rec.lang = "en-US";
+    rec.interimResults = false;
+    rec.onresult = function(e) {
+      const text = e.results[0][0].transcript;
+      const box = document.getElementById("techNotes");
+      box.value = (box.value ? box.value + " " : "") + text;
+      currentQuote.techNotes = box.value;
+      showToast("Dictation added to notes");
+    };
+    rec.onerror = function() { showToast("Dictation needs internet. Use Record Voice Note instead."); };
+    rec.start();
+    showToast("Listening... speak now");
+  } catch (e) {
+    showToast("Could not start dictation");
+  }
+}
+
+function compressImageFile(file, maxDim, quality) {
+  return new Promise(function(resolve, reject) {
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+          else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = reject;
+      img.src = ev.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function fillTemplate(tpl, map) {
+  return String(tpl || "").replace(/\{(\w+)\}/g, function(_, key) {
+    return map[key] == null ? "" : String(map[key]);
+  });
+}
+
+
+/* ============================================================================
+   PURE JS PDF 1.4 WRITER — no print dialog, no external libraries
+   ============================================================================ */
+function pdfLatin1(str) {
+  const out = new Uint8Array(str.length);
+  for (let i = 0; i < str.length; i++) out[i] = str.charCodeAt(i) & 0xff;
+  return out;
+}
+
+function pdfSafe(str) {
+  let s = String(str == null ? "" : str)
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n")
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[\u2013\u2014]/g, "-")
+    .replace(/\u00b7/g, "-")
+    .replace(/\u00d7/g, "x");
+  try { s = s.normalize("NFKD").replace(/[\u0300-\u036f]/g, ""); } catch (e) {}
+  return s.replace(/[^\x20-\x7E\xA0-\xFF\n]/g, "?");
+}
+
+function pdfEscape(str) {
+  return pdfSafe(str).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+}
+
+function wrapPdfText(text, maxChars) {
+  const raw = pdfSafe(text).replace(/\r/g, "");
+  const paragraphs = raw.split("\n");
+  const lines = [];
+  paragraphs.forEach(function(para) {
+    const words = para.split(/\s+/).filter(Boolean);
+    if (!words.length) { lines.push(""); return; }
+    let line = "";
+    words.forEach(function(word) {
+      const next = line ? line + " " + word : word;
+      if (next.length <= maxChars) line = next;
+      else {
+        if (line) lines.push(line);
+        while (word.length > maxChars) {
+          lines.push(word.slice(0, maxChars));
+          word = word.slice(maxChars);
+        }
+        line = word;
+      }
+    });
+    if (line) lines.push(line);
+  });
+  return lines;
+}
+
+function dataUrlToBytes(dataUrl) {
+  const comma = String(dataUrl || "").indexOf(",");
+  if (comma < 0) return null;
+  const meta = dataUrl.slice(0, comma);
+  const data = dataUrl.slice(comma + 1);
+  if (meta.indexOf(";base64") >= 0) {
+    const bin = atob(data);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  const decoded = decodeURIComponent(data);
+  const out = new Uint8Array(decoded.length);
+  for (let i = 0; i < decoded.length; i++) out[i] = decoded.charCodeAt(i) & 0xff;
+  return out;
+}
+
+function jpegDimensions(bytes) {
+  if (!bytes || bytes.length < 4 || bytes[0] !== 0xFF || bytes[1] !== 0xD8) return null;
+  let i = 2;
+  while (i < bytes.length - 8) {
+    if (bytes[i] !== 0xFF) { i++; continue; }
+    const marker = bytes[i + 1];
+    if (marker === 0xD8 || marker === 0xD9 || (marker >= 0xD0 && marker <= 0xD7)) { i += 2; continue; }
+    const len = (bytes[i + 2] << 8) + bytes[i + 3];
+    if (marker >= 0xC0 && marker <= 0xC3) {
+      return { height: (bytes[i + 5] << 8) + bytes[i + 6], width: (bytes[i + 7] << 8) + bytes[i + 8] };
+    }
+    if (len < 2) break;
+    i += 2 + len;
+  }
+  return null;
+}
+
+function imageToJpeg(dataUrl) {
+  return new Promise(function(resolve) {
+    if (!dataUrl) { resolve(null); return; }
+    if (dataUrl.indexOf("data:image/jpeg") === 0 || dataUrl.indexOf("data:image/jpg") === 0) {
+      const bytes = dataUrlToBytes(dataUrl);
+      const dim = jpegDimensions(bytes);
+      if (bytes && dim) { resolve({ bytes: bytes, width: dim.width, height: dim.height }); return; }
+    }
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width || 1;
+      canvas.height = img.height || 1;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0);
+      const jpegUrl = canvas.toDataURL("image/jpeg", 0.82);
+      const bytes = dataUrlToBytes(jpegUrl);
+      const dim = jpegDimensions(bytes);
+      resolve(bytes && dim ? { bytes: bytes, width: dim.width, height: dim.height } : null);
+    };
+    img.onerror = function() { resolve(null); };
+    img.src = dataUrl;
+  });
+}
+
+function PdfDoc() {
+  this.pages = [];
+  this.images = [];
+  this.addPage();
+}
+
+PdfDoc.prototype.addPage = function() {
+  this.pages.push({ ops: [] });
+  this.page = this.pages[this.pages.length - 1];
+  this.y = 742;
+};
+
+PdfDoc.prototype.ensure = function(need) {
+  if (this.y - need < 52) this.addPage();
+};
+
+PdfDoc.prototype.text = function(str, x, y, size, bold) {
+  const font = bold ? "/F2" : "/F1";
+  this.page.ops.push("BT " + font + " " + size + " Tf 1 0 0 1 " + x.toFixed(2) + " " + y.toFixed(2) + " Tm (" + pdfEscape(str) + ") Tj ET");
+};
+
+PdfDoc.prototype.line = function(x1, y1, x2, y2) {
+  this.page.ops.push(x1.toFixed(2) + " " + y1.toFixed(2) + " m " + x2.toFixed(2) + " " + y2.toFixed(2) + " l S");
+};
+
+PdfDoc.prototype.writeLines = function(text, x, size, bold, maxChars, leading) {
+  const lines = wrapPdfText(text, maxChars || 92);
+  const step = leading || (size + 3);
+  for (let i = 0; i < lines.length; i++) {
+    this.ensure(step);
+    this.text(lines[i], x, this.y, size, bold);
+    this.y -= step;
+  }
+};
+
+PdfDoc.prototype.row = function(left, right, bold) {
+  const r = right != null ? pdfSafe(right) : "";
+  const approx = r.length * 5.2;
+  const rightX = right != null ? Math.max(360, 564 - approx) : 564;
+  const maxChars = Math.max(18, Math.floor((rightX - 56) / 5.2));
+  const lines = wrapPdfText(left, maxChars);
+  for (let i = 0; i < lines.length; i++) {
+    this.ensure(16);
+    this.text(lines[i], 48, this.y, 10, !!bold);
+    if (i === 0 && right != null) this.text(r, rightX, this.y, 10, !!bold);
+    this.y -= 15;
+  }
+};
+
+PdfDoc.prototype.addJpeg = function(jpeg, x, y, w, h) {
+  const name = "Im" + (this.images.length + 1);
+  this.images.push({ name: name, jpeg: jpeg });
+  this.page.ops.push("q " + w.toFixed(2) + " 0 0 " + h.toFixed(2) + " " + x.toFixed(2) + " " + y.toFixed(2) + " cm /" + name + " Do Q");
+  return name;
+};
+
+PdfDoc.prototype.build = function() {
+  const objects = [];
+  function addObj(bodyBytes) { objects.push(bodyBytes); return objects.length; }
+
+  const font1 = addObj(pdfLatin1("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"));
+  const font2 = addObj(pdfLatin1("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"));
+
+  const imageIds = this.images.map(function(im) {
+    const header = "<< /Type /XObject /Subtype /Image /Width " + im.jpeg.width + " /Height " + im.jpeg.height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + im.jpeg.bytes.length + " >>\nstream\n";
+    const head = pdfLatin1(header);
+    const tail = pdfLatin1("\nendstream");
+    const body = new Uint8Array(head.length + im.jpeg.bytes.length + tail.length);
+    body.set(head, 0);
+    body.set(im.jpeg.bytes, head.length);
+    body.set(tail, head.length + im.jpeg.bytes.length);
+    return addObj(body);
+  });
+
+  const pageIds = [];
+  const contentIds = [];
+  const demoMark = !this.noDemoMark;
+  const gsStates = demoMark ? " /ExtGState << /GsDemo << /Type /ExtGState /ca 0.28 /CA 0.28 >> >>" : "";
+  const pagesIdPlaceholder = 0;
+  this.pages.forEach(function(pg, idx) {
+    const footer = "v" + APP_VERSION + "  |  " + APP_BUILD_DATE + "  |  Page " + (idx + 1) + " of " + this.pages.length;
+    pg.ops.push("BT /F1 8 Tf 1 0 0 1 48 28 Tm (" + pdfEscape(footer) + ") Tj ET");
+    if (demoMark) {
+      pg.ops.push("q /GsDemo gs 0.55 0.55 0.55 rg");
+      pg.ops.push("BT /F2 110 Tf 0.62 0.78 -0.78 0.62 95 230 Tm (DEMO) Tj ET");
+      pg.ops.push("Q");
+    }
+    const stream = pg.ops.join("\n");
+    const content = "<< /Length " + stream.length + " >>\nstream\n" + stream + "\nendstream";
+    contentIds.push(addObj(pdfLatin1(content)));
+    pageIds.push(0);
+  }, this);
+
+  const pagesId = objects.length + this.pages.length + 1;
+  this.pages.forEach(function(pg, idx) {
+    const xobj = this.images.map(function(im, i) { return "/" + im.name + " " + imageIds[i] + " 0 R"; }).join(" ");
+    const page = "<< /Type /Page /Parent " + pagesId + " 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 " + font1 + " 0 R /F2 " + font2 + " 0 R >> /XObject << " + xobj + " >>" + gsStates + " >> /Contents " + contentIds[idx] + " 0 R >>";
+    pageIds[idx] = addObj(pdfLatin1(page));
+  }, this);
+
+  const kids = pageIds.map(function(id) { return id + " 0 R"; }).join(" ");
+  const realPagesId = addObj(pdfLatin1("<< /Type /Pages /Kids [" + kids + "] /Count " + pageIds.length + " >>"));
+  const catalogId = addObj(pdfLatin1("<< /Type /Catalog /Pages " + realPagesId + " 0 R >>"));
+
+  const chunks = [];
+  let offset = 0;
+  function pushBytes(b) { chunks.push(b); offset += b.length; }
+  pushBytes(pdfLatin1("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n"));
+  const offsets = [0];
+  objects.forEach(function(body, i) {
+    offsets.push(offset);
+    pushBytes(pdfLatin1((i + 1) + " 0 obj\n"));
+    pushBytes(body);
+    pushBytes(pdfLatin1("\nendobj\n"));
+  });
+  const xrefPos = offset;
+  let xref = "xref\n0 " + (objects.length + 1) + "\n0000000000 65535 f \n";
+  for (let i = 1; i <= objects.length; i++) {
+    xref += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+  }
+  xref += "trailer\n<< /Size " + (objects.length + 1) + " /Root " + catalogId + " 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF\n";
+  pushBytes(pdfLatin1(xref));
+
+  const total = chunks.reduce(function(n, c) { return n + c.length; }, 0);
+  const out = new Uint8Array(total);
+  let pos = 0;
+  chunks.forEach(function(c) { out.set(c, pos); pos += c.length; });
+  return out;
+};
+
+function downloadPdfBytes(bytes, filename) {
+  downloadBlob(new Blob([bytes], { type: "application/pdf" }), filename);
+}
+
+function buildSmsBody() {
+  captureFormIntoQuote();
+  const t = calculateTotals(currentQuote);
+  const items = currentQuote.labor.map(function(l) { return l.desc; }).filter(Boolean).join(", ");
+  let sms = fillTemplate(settings.smsTemplate, {
+    customerName: currentQuote.customer.name || "there",
+    businessName: settings.businessName || "",
+    quoteNumber: currentQuote.quoteNumber,
+    vehicle: currentQuote.vehicle.ymm || "your vehicle",
+    services: items || "Mobile repair",
+    labor: money(t.laborSubtotal),
+    parts: money(t.partsSubtotal),
+    callout: money(t.callout),
+    drivingFee: money(t.drivingFee),
+    discount: t.discountAmount > 0 ? ("-" + money(t.discountAmount) + (t.discountLabel ? " (" + t.discountLabel + ")" : "")) : "$0.00",
+    total: money(t.grandTotal),
+    phone: settings.phone || "",
+    quoteFooter: settings.quoteFooter || ""
+  });
+  if (String(settings.smsTemplate || "").indexOf("{drivingFee}") < 0 && t.drivingFee > 0) {
+    sms += "\nDriving Fee (Approx. Gas Cost): " + money(t.drivingFee) + " (" + t.drivingBreakdown + ")";
+  }
+  if (String(settings.smsTemplate || "").indexOf("{discount}") < 0 && t.discountAmount > 0) {
+    sms += "\nDiscount" + (t.discountLabel ? " (" + t.discountLabel + ")" : "") + ": -" + money(t.discountAmount);
+  }
+  const extraLines = [];
+  if (String(settings.smsTemplate || "").indexOf("{extraFees}") < 0 && t.flatSurcharges > 0) extraLines.push("Extra job fees: " + money(t.flatSurcharges));
+  if (String(settings.smsTemplate || "").indexOf("{shopSupplies}") < 0 && t.shopSupplies > 0) extraLines.push("Shop supplies: " + money(t.shopSupplies));
+  if (String(settings.smsTemplate || "").indexOf("{tax}") < 0 && t.taxAmount > 0) extraLines.push("Sales tax: " + money(t.taxAmount));
+  if (extraLines.length) {
+    const marker = "Estimated Total:";
+    const at = sms.indexOf(marker);
+    if (at >= 0) sms = sms.slice(0, at) + extraLines.join("\n") + "\n" + sms.slice(at);
+    else sms += "\n" + extraLines.join("\n");
+  }
+  return sms;
+}
+
+
+
+async function copyText(text, okMsg) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(okMsg);
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    showToast(okMsg);
+  }
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function() { URL.revokeObjectURL(url); }, 15000);
+}
+
+function inspectionStatusLabel(status) {
+  if (status === "Attention") return "Watch";
+  return status || "Not checked";
+}
+
+async function drawPdfLogo(doc) {
+  if (!settings.logoDataUrl) return;
+  try {
+    const jpeg = await imageToJpeg(settings.logoDataUrl);
+    if (!jpeg) return;
+    const maxW = 78;
+    const maxH = 46;
+    let w = maxW;
+    let h = jpeg.height * (w / jpeg.width);
+    if (h > maxH) { h = maxH; w = jpeg.width * (h / jpeg.height); }
+    doc.addJpeg(jpeg, 564 - w, 746 - h, w, h);
+  } catch (e) {}
+}
+
+async function downloadQuotePdf() {
+  captureFormIntoQuote();
+  const t = calculateTotals(currentQuote);
+  const doc = new PdfDoc();
+  await drawPdfLogo(doc);
+  doc.writeLines(settings.businessName || "Mobile Detailing Quote Pro", 48, 16, true, 48, 20);
+  doc.writeLines((settings.phone || "") + "  |  " + (settings.email || ""), 48, 10, false, 90, 13);
+  doc.writeLines(settings.serviceArea || "", 48, 10, false, 90, 13);
+  doc.y -= 4;
+  doc.writeLines("QUICK ESTIMATE  " + currentQuote.quoteNumber, 48, 14, true, 70, 18);
+  doc.writeLines("Date: " + new Date().toLocaleDateString(), 48, 10, false, 90, 13);
+  const validDays = Math.max(1, Number(settings.quoteValidDays) || 14);
+  const validUntil = new Date();
+  validUntil.setDate(validUntil.getDate() + validDays);
+  doc.writeLines("Quote valid for " + validDays + " days, through " + validUntil.toLocaleDateString(), 48, 10, true, 90, 13);
+  if (settings.quoteIntro) doc.writeLines(settings.quoteIntro, 48, 10, false, 92, 13);
+  doc.y -= 4;
+  doc.line(48, doc.y + 8, 564, doc.y + 8);
+  doc.writeLines("Customer: " + (currentQuote.customer.name || "-"), 48, 11, true, 90, 14);
+  if (currentQuote.customer.phone) doc.writeLines("Phone: " + currentQuote.customer.phone, 48, 10, false, 90, 13);
+  if (currentQuote.customer.location) doc.writeLines("Location: " + currentQuote.customer.location, 48, 10, false, 90, 13);
+  if (currentQuote.customer.address) doc.writeLines("Address: " + currentQuote.customer.address, 48, 10, false, 90, 13);
+  doc.writeLines("Vehicle: " + (currentQuote.vehicle.ymm || "-"), 48, 11, true, 90, 14);
+  if (currentQuote.vehicle.vin) doc.writeLines("VIN: " + currentQuote.vehicle.vin, 48, 10, false, 90, 13);
+  if (currentQuote.vehicle.plate) doc.writeLines("Plate: " + currentQuote.vehicle.plate, 48, 10, false, 90, 13);
+  if (currentQuote.vehicle.mileage) doc.writeLines("Mileage: " + currentQuote.vehicle.mileage, 48, 10, false, 90, 13);
+  if (currentQuote.vehicle.symptom) doc.writeLines("Symptom: " + currentQuote.vehicle.symptom, 48, 10, false, 90, 13);
+  doc.y -= 6;
+  doc.row("Description", "Amount", true);
+  doc.line(48, doc.y + 10, 564, doc.y + 10);
+  currentQuote.labor.forEach(function(l) {
+    const hrs = Math.max(0, Number(l.hours) || 0);
+    doc.row("Labor: " + (l.desc || "Labor") + "  (" + hrs.toFixed(1) + " hr @ " + money(t.laborRate) + ")", money(hrs * t.laborRate));
+  });
+  currentQuote.parts.forEach(function(pt) {
+    const qty = Math.max(0, Number(pt.qty) || 0);
+    const unit = Math.max(0, Number(pt.cost) || 0) * (1 + Math.max(0, Number(pt.markup) || 0) / 100);
+    doc.row("Part: " + (pt.name || "Part") + "  x" + qty, money(unit * qty));
+  });
+  doc.y -= 4;
+  doc.row("Labor subtotal", money(t.laborSubtotal));
+  doc.row("Parts subtotal", money(t.partsSubtotal));
+  if (t.callout > 0) doc.row("Mobile callout / fuel", money(t.callout));
+  if (t.flatSurcharges > 0) doc.row("Extra job fees", money(t.flatSurcharges));
+  if (t.shopSupplies > 0) doc.row("Shop supplies", money(t.shopSupplies));
+  doc.row("Sales tax", money(t.taxAmount));
+  if (t.drivingFee > 0) {
+    doc.row("Driving Fee (Approx. Gas Cost)", money(t.drivingFee));
+    doc.writeLines(t.drivingBreakdown, 48, 9, false, 92, 12);
+  }
+  if (t.discountAmount > 0) doc.row("Discount" + (t.discountLabel ? " (" + t.discountLabel + ")" : ""), "-" + money(t.discountAmount));
+  doc.row("Estimated Total", money(t.grandTotal), true);
+
+  const checked = currentQuote.inspection.filter(function(i) { return i.status || i.note; });
+  if (checked.length) {
+    doc.y -= 6;
+    doc.writeLines("Multi-Point Inspection", 48, 12, true, 80, 16);
+    checked.forEach(function(i) {
+      doc.writeLines(inspectionStatusLabel(i.status) + " - " + i.name + (i.note ? " (" + i.note + ")" : ""), 48, 10, false, 92, 13);
+    });
+  }
+  if (currentQuote.techNotes) {
+    doc.y -= 4;
+    doc.writeLines("Technician Notes", 48, 12, true, 80, 16);
+    doc.writeLines(currentQuote.techNotes, 48, 10, false, 92, 13);
+  }
+  if (settings.warrantyTerms) {
+    doc.y -= 4;
+    doc.writeLines("Warranty & Disclaimer", 48, 11, true, 80, 14);
+    doc.writeLines(settings.warrantyTerms, 48, 9, false, 100, 12);
+  }
+  if (settings.quoteFooter) doc.writeLines(settings.quoteFooter, 48, 10, false, 92, 13);
+  if (!/quick estimate/i.test(String(settings.quoteFooter || ""))) {
+    doc.y -= 4;
+    doc.writeLines("This is a quick estimate, not a final invoice. The price can change if the work turns out different.", 48, 9, false, 100, 12);
+  } else if (!/price can change/i.test(String(settings.quoteFooter || ""))) {
+    doc.writeLines("The price can change if the work turns out different.", 48, 9, false, 100, 12);
+  }
+
+  const photos = [];
+  for (let i = 0; i < currentQuote.photos.length; i++) {
+    const jpeg = await imageToJpeg(currentQuote.photos[i].dataUrl);
+    if (jpeg) photos.push(jpeg);
+  }
+  if (photos.length) {
+    doc.y -= 8;
+    doc.writeLines("Photos", 48, 12, true, 80, 16);
+    for (let i = 0; i < photos.length; i++) {
+      const jpeg = photos[i];
+      const maxW = 240;
+      const maxH = 170;
+      let w = maxW;
+      let h = jpeg.height * (w / jpeg.width);
+      if (h > maxH) { h = maxH; w = jpeg.width * (h / jpeg.height); }
+      doc.ensure(h + 16);
+      doc.addJpeg(jpeg, 48, doc.y - h, w, h);
+      doc.y -= h + 14;
+    }
+  }
+  const bytes = doc.build();
+  downloadPdfBytes(bytes, "quote-" + currentQuote.quoteNumber + ".pdf");
+  showToast("Quote PDF downloaded");
+  return bytes;
+}
+
+async function downloadChecklistPdf() {
+  captureFormIntoQuote();
+  const doc = new PdfDoc();
+  await drawPdfLogo(doc);
+  doc.writeLines(settings.businessName || "Mobile Detailing Quote Pro", 48, 16, true, 48, 20);
+  doc.writeLines((settings.phone || "") + "  |  " + (settings.email || ""), 48, 10, false, 90, 13);
+  doc.writeLines(settings.serviceArea || "", 48, 10, false, 90, 13);
+  doc.y -= 4;
+  doc.writeLines("INSPECTION REPORT  " + currentQuote.quoteNumber, 48, 14, true, 70, 18);
+  doc.writeLines("Date: " + new Date().toLocaleDateString(), 48, 10, false, 90, 13);
+  doc.writeLines("Customer: " + (currentQuote.customer.name || "-"), 48, 11, true, 90, 14);
+  if (currentQuote.customer.phone) doc.writeLines("Phone: " + currentQuote.customer.phone, 48, 10, false, 90, 13);
+  doc.writeLines("Vehicle: " + (currentQuote.vehicle.ymm || "-"), 48, 11, true, 90, 14);
+  if (currentQuote.vehicle.mileage) doc.writeLines("Mileage: " + currentQuote.vehicle.mileage, 48, 10, false, 90, 13);
+  const counts = { Pass: 0, Attention: 0, Urgent: 0 };
+  currentQuote.inspection.forEach(function(i) { if (counts[i.status] != null) counts[i.status] += 1; });
+  doc.writeLines("Pass: " + counts.Pass + "   Watch: " + counts.Attention + "   Urgent: " + counts.Urgent, 48, 10, false, 90, 14);
+  doc.y -= 4;
+  doc.row("Inspection Item", "Status", true);
+  currentQuote.inspection.forEach(function(i) {
+    doc.row(i.name, inspectionStatusLabel(i.status));
+    if (i.note) doc.writeLines("Note: " + i.note, 60, 9, false, 88, 12);
+  });
+  if (currentQuote.techNotes) {
+    doc.y -= 4;
+    doc.writeLines("Technician Notes", 48, 12, true, 80, 16);
+    doc.writeLines(currentQuote.techNotes, 48, 10, false, 92, 13);
+  }
+  doc.y -= 4;
+  doc.writeLines("This inspection is part of a quick estimate, not a final invoice.", 48, 9, false, 100, 12);
+  const bytes = doc.build();
+  downloadPdfBytes(bytes, "checklist-" + currentQuote.quoteNumber + ".pdf");
+  showToast("Checklist PDF downloaded");
+  return bytes;
+}
+
+function pad2(n) { return String(n).padStart(2, "0"); }
+
+function localDateStamp(value) {
+  const d = value ? new Date(value) : new Date();
+  if (isNaN(d.getTime())) return "";
+  return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+}
+
+function toLocalInputValue(d) {
+  return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + "T" + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+}
+
+
+
+
+
+
+
+const reminderSync = { name: "", phone: "", vehicle: "" };
+
+function syncReminderField(id, next, key) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const current = el.value;
+  if (current === "" || current === reminderSync[key]) {
+    el.value = next;
+    reminderSync[key] = next;
+  }
+}
+
+function prefillReminderFromQuote() {
+  captureFormIntoQuote();
+  syncReminderField("remName", currentQuote.customer.name || "", "name");
+  syncReminderField("remPhone", currentQuote.customer.phone || "", "phone");
+  syncReminderField("remVehicle", currentQuote.vehicle.ymm || "", "vehicle");
+}
+
+function updateSurveyLinkBox() {
+  const box = document.getElementById("surveyLinkBox");
+  const type = document.getElementById("remType");
+  if (!box || !type) return;
+  const survey = pendingReminderKind === "survey" || pendingReminderKind === "customer_survey" || /survey/i.test(type.value || "");
+  box.hidden = !survey;
+  const input = document.getElementById("remSurveyLink");
+  const hint = document.getElementById("surveyLinkHint");
+  if (survey && input && !input.value) input.value = settings.surveyLink || "";
+  if (hint) {
+    const link = (input && input.value.trim()) || settings.surveyLink || "";
+    hint.textContent = link ? "This link will be included in the survey text." : "No survey link saved yet. Add one here or in Edit Prices & Info.";
+  }
+}
+
+function setReminderInDays(days, type) {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  d.setHours(9, 0, 0, 0);
+  document.getElementById("remWhen").value = toLocalInputValue(d);
+  document.getElementById("remType").value = type;
+  prefillReminderFromQuote();
+  updateSurveyLinkBox();
+}
+
+function renderReminders() {
+  setTimeout(function() { if (typeof applyTierLocks === "function") applyTierLocks(); }, 0);
+  document.getElementById("reminderCount").textContent = "0 open";
+  document.getElementById("reminderList").innerHTML = '<p class="muted">No reminders yet.</p>';
+}
+
+let lastReminderSaveKey = "";
+let lastReminderSaveAt = 0;
+
+
+
+function refreshQuoteSurfaces() {
+  syncInspectionLabels();
+  applyBranding();
+  renderVehicleClasses();
+  renderPresets();
+  renderLaborList();
+  renderPartsList();
+  renderMultipliers();
+  renderInspection();
+  updateTotalsUI();
+}
+
+
+
+
+
+
+
+function isPriceListBackup(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) return false;
+  const looksLike = data.schemaVersion != null || data.pricing != null || data.business != null || Array.isArray(data.presets) || Array.isArray(data.inspectionItems);
+  if (!looksLike) return false;
+  if (data.business != null && (typeof data.business !== "object" || Array.isArray(data.business))) return false;
+  if (data.pricing != null) {
+    if (typeof data.pricing !== "object" || Array.isArray(data.pricing)) return false;
+    const nums = ["baseLaborRatePerHour", "mobileCalloutFee", "salesTaxPct", "defaultPartsMarkupPct", "defaultShopSuppliesPct", "defaultMpg", "defaultGasPricePerGallon"];
+    for (let i = 0; i < nums.length; i++) {
+      const v = data.pricing[nums[i]];
+      if (v != null && (v === "" || !Number.isFinite(Number(v)))) return false;
+    }
+    if (data.pricing.vehicleClasses != null) {
+      if (!Array.isArray(data.pricing.vehicleClasses) || !data.pricing.vehicleClasses.length) return false;
+      for (let i = 0; i < data.pricing.vehicleClasses.length; i++) {
+        const c = data.pricing.vehicleClasses[i];
+        if (!c || typeof c !== "object" || Array.isArray(c) || !c.id) return false;
+      }
+    }
+    if (data.pricing.conditionMultipliers != null) {
+      if (!Array.isArray(data.pricing.conditionMultipliers)) return false;
+      for (let i = 0; i < data.pricing.conditionMultipliers.length; i++) {
+        const m = data.pricing.conditionMultipliers[i];
+        if (!m || typeof m !== "object" || Array.isArray(m)) return false;
+      }
+    }
+  }
+  if (data.presets != null) {
+    if (!Array.isArray(data.presets)) return false;
+    for (let i = 0; i < data.presets.length; i++) {
+      const pr = data.presets[i];
+      if (!pr || typeof pr !== "object" || Array.isArray(pr)) return false;
+    }
+  }
+  if (data.inspectionItems != null) {
+    if (!Array.isArray(data.inspectionItems)) return false;
+    for (let i = 0; i < data.inspectionItems.length; i++) {
+      if (typeof data.inspectionItems[i] !== "string") return false;
+    }
+  }
+  return true;
+}
+
+
+
+
+function injectInlineManifest() {
+  const svgIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="' + (settings.accentColor || "#ea580c") + '"/><text x="96" y="122" font-family="sans-serif" font-size="84" font-weight="900" fill="#ffffff" text-anchor="middle">AD</text></svg>';
+  const iconUrl = "data:image/svg+xml;base64," + btoa(svgIcon);
+  const manifest = {
+    name: settings.businessName || "Mobile Detailing Quote Pro",
+    short_name: "DetailingQuotePro",
+    start_url: ".",
+    display: "standalone",
+    background_color: "#0f172a",
+    theme_color: "#0f172a",
+    icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml" }]
+  };
+  const link = document.createElement("link");
+  link.rel = "manifest";
+  link.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifest));
+  document.head.appendChild(link);
+}
+
+function registerOfflineSW() {
+  const pill = document.getElementById("offlineStatus");
+  function updateOnlineBadge() {
+    if (!navigator.onLine) {
+      pill.textContent = "Offline";
+      pill.classList.add("offline");
+    } else {
+      pill.textContent = window.location.protocol === "file:" ? "Offline Ready" : "Offline Ready";
+      pill.classList.remove("offline");
+    }
+  }
+  window.addEventListener("online", updateOnlineBadge);
+  window.addEventListener("offline", updateOnlineBadge);
+  updateOnlineBadge();
+  if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")) {
+    navigator.serviceWorker.register("./sw.js").catch(function() {});
+  }
+}
+
+function switchTab(tabName) {
+  document.querySelectorAll(".nav-tab").forEach(function(b) {
+    b.classList.toggle("active", b.getAttribute("data-tab") === tabName);
+  });
+  document.querySelectorAll(".tab-panel").forEach(function(p) {
+    p.classList.toggle("active", p.id === "tab-" + tabName);
+  });
+  document.getElementById("stickyBar").style.display = tabName === "quote" ? "block" : "none";
+  if (tabName === "reminders") { prefillReminderFromQuote(); renderReminders(); }
+}
+
+
+function on(id, eventName, handler) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener(eventName, handler);
+}
+
+
+
+
+
+let pendingReminderKind = "";
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function reminderPresetLabel(preset) {
+  const amount = Number(preset.amount) || 0;
+  const unit = preset.unit || "days";
+  const unitLabel = amount === 1 ? unit.replace(/s$/, "") : unit;
+  return (preset.label || "Reminder") + " (" + amount + " " + unitLabel + ")";
+}
+
+function addReminderInterval(amount, unit) {
+  const d = new Date();
+  const n = Number(amount) || 0;
+  if (unit === "weeks") d.setDate(d.getDate() + n * 7);
+  else if (unit === "months") d.setMonth(d.getMonth() + n);
+  else d.setDate(d.getDate() + n);
+  d.setHours(9, 0, 0, 0);
+  return d;
+}
+
+function renderReminderPresets() {
+  const wrap = document.getElementById("reminderPresets");
+  if (!wrap) return;
+  const list = settings.reminderPresets || [];
+  wrap.innerHTML = list.map(function(preset, idx) {
+    return '<button class="btn btn-outline btn-sm" type="button" data-rem-preset="' + idx + '">' + esc(reminderPresetLabel(preset)) + '</button>';
+  }).join("");
+  wrap.querySelectorAll("[data-rem-preset]").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      const preset = settings.reminderPresets[Number(btn.getAttribute("data-rem-preset"))];
+      if (!preset) return;
+      const d = addReminderInterval(preset.amount, preset.unit);
+      document.getElementById("remWhen").value = toLocalInputValue(d);
+      document.getElementById("remType").value = preset.label || "Reminder";
+      pendingReminderKind = preset.kind || preset.id || "";
+      prefillReminderFromQuote();
+      updateSurveyLinkBox();
+    });
+  });
+  const dl = document.getElementById("remTypeOptions");
+  if (dl) {
+    dl.innerHTML = list.map(function(preset) { return '<option value="' + esc(preset.label || "") + '"></option>'; }).join("");
+  }
+}
+
+
+
+function renderFaq() {
+  const wrap = document.getElementById("faqList");
+  if (!wrap) return;
+  const items = settings.faq || [];
+  wrap.innerHTML = items.map(function(item) {
+    return "<details><summary>" + esc(item.q || "") + "</summary><p>" + esc(item.a || "") + "</p></details>";
+  }).join("");
+}
+
+
+function openFaq() {
+  renderFaq();
+  const panel = document.getElementById("faqPanel");
+  if (panel) panel.hidden = false;
+}
+
+function closeFaq() {
+  const panel = document.getElementById("faqPanel");
+  if (panel) panel.hidden = true;
+}
+
+async function boot() {
+  applyBranding();
+  injectInlineManifest();
+  registerOfflineSW();
+  syncFormFromQuote();
+  renderReminders();
+  renderReminderPresets();
+  renderFaq();
+  if (!document.getElementById("remWhen").value) setReminderInDays(2, "Quote Follow-Up");
+
+  document.querySelectorAll(".nav-tab").forEach(function(btn) {
+    btn.addEventListener("click", function() { switchTab(btn.getAttribute("data-tab")); });
+  });
+
+  ["custName", "custPhone", "custLocation", "custAddress", "vehYMM", "vehVin", "vehPlate", "vehMileage", "vehSymptom", "techNotes", "calloutFeeInput", "shopSuppliesInput", "taxToggle", "driveMiles", "driveMpg", "driveGasPrice", "driveRoundTrip", "driveOverride", "discountType", "discountValue", "discountLabel"].forEach(function(id) {
+    const field = document.getElementById(id);
+    if (!field) return;
+  });
+
+  on("addLaborBtn", "click", function() {
+    currentQuote.labor.push({ id: "l_" + Date.now(), desc: "", hours: 1 });
+  });
+  on("addPartBtn", "click", function() {
+    if (!isProUnlocked() && currentQuote.parts.length >= 1) {
+      openUnlockModal("A second part is part of Pro.");
+      return;
+    }
+    currentQuote.parts.push({ id: "p_" + Date.now(), name: "", qty: 1, cost: 0, markup: Number(settings.defaultPartsMarkup) || 0 });
+  });
+
+  on("recordVoiceBtn", "click", toggleVoiceRecording);
+  on("dictateBtn", "click", startDictation);
+  document.querySelectorAll(".photo-input").forEach(function(inp) {
+    inp.addEventListener("change", async function() {
+      const file = inp.files && inp.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageFile(file, 1024, 0.72);
+        currentQuote.photos.push({ id: "ph_" + Date.now(), dataUrl: dataUrl });
+        renderPhotos();
+        showToast("Photo added");
+      } catch (e) { showToast("Could not process photo"); }
+      inp.value = "";
+    });
+  });
+
+  on("copySmsBtn", "click", function() { copyText(buildSmsBody(), "SMS quote copied"); });
+  on("printPdfBtn", "click", downloadQuotePdf);
+  on("stickyPdfBtn", "click", downloadQuotePdf);
+  on("newBlankQuoteBtn", "click", function() {
+    captureFormIntoQuote();
+    const c = currentQuote.customer || {};
+    const hasWork = !!(c.name || c.phone || (currentQuote.labor && currentQuote.labor.length) || (currentQuote.parts && currentQuote.parts.length) || currentQuote.techNotes);
+    if (hasWork && !window.confirm("Start a fresh quote? This clears the quote on the screen.")) return;
+    currentQuote = createBlankQuote();
+    syncFormFromQuote();
+    ["remName", "remPhone", "remVehicle"].forEach(function(id) {
+      const el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+    reminderSync.name = "";
+    reminderSync.phone = "";
+    reminderSync.vehicle = "";
+    prefillReminderFromQuote();
+    showToast("Started a fresh quote");
+  });
+  on("scheduleFromQuoteBtn", "click", function() {
+    prefillReminderFromQuote();
+    switchTab("reminders");
+  });
+
+  on("inspPdfBtn", "click", downloadChecklistPdf);
+
+  document.querySelectorAll("[data-rem-days]").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      setReminderInDays(Number(btn.getAttribute("data-rem-days")), btn.getAttribute("data-rem-type"));
+    });
+  });
+  ["custName", "custPhone", "vehYMM"].forEach(function(id) {
+    const field = document.getElementById(id);
+    if (!field) return;
+    field.addEventListener("input", function() { prefillReminderFromQuote(); });
+  });
+  on("remType", "input", updateSurveyLinkBox);
+  on("remType", "change", updateSurveyLinkBox);
+  on("remSurveyLink", "input", updateSurveyLinkBox);
+
+
+  document.addEventListener("click", gateLockedClicks, true);
+  document.addEventListener("focusin", gateLockedFocus, true);
+  on("tierBadgeBtn", "click", function() { openUnlockModal(); });
+  const unlockProBtn = document.getElementById("unlockProBtn");
+  if (unlockProBtn) unlockProBtn.addEventListener("click", function() { openUnlockModal(); });
+  on("closeUnlockBtn", "click", closeUnlockModal);
+  on("unlockModal", "click", function(e) {
+    if (e.target.id === "unlockModal") closeUnlockModal();
+  });
+
+  on("faqOpenBtn", "click", openFaq);
+  on("faqCloseBtn", "click", closeFaq);
+  on("faqPanel", "click", function(e) { if (e.target.id === "faqPanel") closeFaq(); });
+}
+
+/* ===== v2.8.0: User Guide tab, Demo edition ===== */
+const USER_GUIDE_SECTIONS = [{"id": "open", "title": "1. Open and install the app", "blocks": [{"p": "There are two ways to use the app. Both work without internet once they are open."}, {"h": "Before you start: unzip the download"}, {"p": "The download is a zip file. Unzip it first (on Windows, right-click it and choose Extract All). Do not open the app from inside the zip file. The README.txt file at the top of the unzipped folder has unzip steps for Windows, Mac, iPhone, iPad, and Android."}, {"h": "The single file (Windows PC or Mac)"}, {"ol": ["Open the pro folder in the unzipped download.", "Find the file named mobile-detailing-quote-pro-etsy-v1.0.1.html (or mobile-detailing-quote-demo-etsy-v1.0.1.html for the Demo).", "Double-click it. It opens in your web browser, such as Chrome, Edge, Safari, or Firefox.", "Keep the file in one place, like your Documents folder or desktop, and always open it in the same browser so your saved prices show."]}, {"h": "Phones and tablets"}, {"p": "On a phone or tablet, a saved HTML file is not reliable. On an iPhone or iPad, tapping the file usually shows a preview where the buttons do not work. On Android it depends on the phone. On phones, use the installable app below, or use the app on a Windows PC or a Mac."}, {"h": "The installable app (PWA folder)"}, {"ol": ["Put the PWA folder on a secure (https) website. The README file in that folder explains how.", "Open the web address in your browser.", "iPhone or iPad: tap Share, then tap Add to Home Screen.", "Android, Windows, or Mac: tap Install App at the bottom of the screen, or use the browser menu and choose Install app."]}, {"tip": "Open the app once while online after installing. After that it works offline."}]}, {"id": "step1", "title": "2. Step 1: Who is the customer?", "blocks": [{"ul": ["Type the customer name and phone number. The phone number is used when you text the quote.", "Type the vehicle: year, make, model, and color, and the condition or notes, such as \"pet hair\" or \"swirl marks\".", "Tap the vehicle size: Coupe / Sedan, SUV / Crossover / Minivan, or Full-Size Truck / 3-Row XL. Larger vehicles raise the labor rate.", "Tap More details if you want to add the location, such as a driveway, office lot, or garage, and note water and power access, plus the address, plate, or mileage."]}]}, {"id": "step2", "title": "3. Step 2: Pick a package or enter labor and products", "blocks": [{"ul": ["Tap a job button to add that job with its usual hours and parts.", "The detailing package buttons are Express Wash & Interior Refresh, Full Interior & Exterior Detail, and Deep Restoration & Paint Enhancement. Each one adds its usual hours and products.", "Tap Add Labor Hours or Add Part to add your own lines. Change the description, hours, quantity, or cost right in the line. The labor rate comes from your prices in Admin.", "Tap the small X button on a line to take it off the quote."]}]}, {"id": "fees", "title": "4. Fees and driving", "blocks": [{"h": "Extra job fees"}, {"p": "Under Fees & Driving, check the box next to any extra fee that applies, such as Rush / After-Hours, Heavy Pet Hair, or Severe Staining. Check it again to remove it."}, {"h": "Driving fee"}, {"ul": ["Enter the one-way miles to the job.", "Round trip is checked by default. Uncheck it if you only drive one way.", "MPG and Gas are filled in from your defaults. Change them if needed.", "Set fee $ lets you type your own driving fee instead of the calculated one.", "The line under the boxes shows how the driving fee was figured."]}, {"h": "Callout, supplies and tax", "p": "Tap Callout, supplies & tax to change the mobile setup / callout fee, shop supplies percent, or how sales tax is charged (parts only, parts and labor, or exempt)."}, {"p": "Tap Callout, supplies & tax to change the callout fee, shop supplies percent, or how sales tax is charged (parts only, parts and labor, or exempt)."}]}, {"id": "step3", "title": "5. Step 3: Photos and notes", "blocks": [{"ul": ["Tap Add Photo to take a picture or pick one from your phone. Photos are added to the Quote PDF.", "Tap Record Voice Note to record a short note, or Dictate Note to speak and have it typed.", "Type anything else in Your Notes."]}]}, {"id": "step4", "title": "6. Step 4: Review total and send quote", "blocks": [{"h": "Discount"}, {"p": "Choose $ flat amount or % percent, type the amount, and add a short note such as \"Repeat customer\". The discount shows in the total."}, {"h": "Send or save the quote"}, {"ul": ["Text Quote to Customer opens your texting app with the quote filled in. Check it, then send.", "Copy Quote Text copies the quote so you can paste it into any message or email.", "Download Quote PDF saves a clean estimate PDF you can share or print.", "Schedule Reminder takes you to the Reminders tab with this customer filled in.", "Export CSV saves a spreadsheet file of this quote for Excel, Google Sheets, or your records.", "Start Fresh Quote clears the screen for the next customer."]}, {"tip": "The bar at the bottom of the Quote tab always shows the total, with quick Text Quote and Quote PDF buttons."}]}, {"id": "pdfs", "title": "7. PDF files", "blocks": [{"ul": ["Download Quote PDF makes the customer estimate. It is a quick estimate, not a signed contract, and there is no signature line.", "Download Inspection PDF, on the Reminders tab, makes the inspection report.", "PDF files go to your Downloads folder. On a phone, look in the Files app or your downloads list."]}]}, {"id": "csv", "title": "8. Export CSV", "blocks": [{"p": "Export CSV saves one spreadsheet file for the current quote. It includes the quote number and date, shop info, customer name, phone, and address, vehicle details, labor, parts, fees, driving fee, discount, shop supplies, tax, totals, notes, photo names, inspection items, and reminders. It does not include the admin password."}]}, {"id": "inspection", "title": "9. Detailing walk-around inspection", "blocks": [{"ol": ["Open the Reminders tab.", "For each item, tap Pass, Watch, or Urgent.", "Add a short note if you want.", "Tap Download Inspection PDF to save the report."]}, {"p": "The inspection uses the customer and vehicle from Step 1. The detailing walk-around checklist covers paint and clear coat, swirls, scratches, and oxidation, wheels and tires, trim and plastics, glass and headlights, seats and upholstery, carpets and floor mats, and odor, pet hair, and stains."}]}, {"id": "reminders", "title": "10. Reminders", "blocks": [{"ol": ["Open the Reminders tab.", "Tap a frequency button, such as Follow-Up or Maintenance Wash, to set the date.", "Check the customer, vehicle, reminder type, date, and note. Customer and vehicle fill in from Step 1.", "Tap Save Reminder.", "In Upcoming Reminders, tap Add to Calendar to save a calendar file, or Text Reminder to text the customer.", "Check the Done box when the follow-up is finished. Tap Delete to remove it."]}]}, {"id": "survey", "title": "11. Customer survey", "blocks": [{"ul": ["Tap the Customer Survey frequency button to schedule a survey or review request.", "A Survey / Review Link box appears. Paste a Google Review, Yelp, or survey link there.", "To reuse the same link every time, save it in admin mode under Survey / Review Link."]}]}, {"id": "admin", "title": "12. Admin mode (edit prices and info)", "blocks": [{"ol": ["Tap the small green gear at the bottom of the screen, next to FAQ.", "The first time, choose an admin password. After that, enter it.", "Change your shop name, contact info, logo, prices, rates, job buttons, extra fees, checklist items, reminder buttons, and wording, including the Warranty & Disclaimer.", "Changes save on this device right away. Tap Lock Admin when you are done."]}, {"p": "Forgot the password? On the password prompt, tap Forgot password, then Yes, reset password only. Your prices and text stay as they are."}, {"p": "The frequency buttons on the Reminders tab are changed here, under Reminder Frequency Buttons."}]}, {"id": "backup", "title": "13. Price list backup", "blocks": [{"ol": ["Open admin mode.", "Open Price List Backup near the bottom.", "Tap Save Price List Backup to download a file with your prices and shop text.", "To put it back, or move it to another device, tap Restore Price List Backup and choose that file."]}, {"tip": "Keep a backup somewhere safe. Clearing browser data can erase what is saved on the device."}]}, {"id": "faq", "title": "14. FAQ", "blocks": [{"p": "Tap FAQ at the bottom of the screen for quick answers about offline use, saved data, prices, sending quotes, Export CSV, reminders, and backups. You can change the FAQ wording in admin mode."}]}, {"id": "editions", "title": "15. Demo and Pro", "blocks": [{"h": "Demo"}, {"p": "The Demo shows the Pro app with a DEMO watermark. You can build a quote and an inspection, and download the Quote PDF and Inspection PDF. Those PDFs carry a DEMO watermark."}, {"p": "These are turned off in the Demo: admin mode, Export CSV, texting quotes and reminders, calendar files, and saving reminders or settings. Those buttons look dimmed and show a small Upgrade tag. Tap Upgrade in the Demo banner to get Pro."}, {"h": "Pro"}, {"p": "Pro has every feature turned on and saves your prices, settings, and reminders on your device. There is no license key to enter."}]}];
+
+function guideEsc(s) {
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function renderUserGuide() {
+  const toc = document.getElementById("guideToc");
+  const body = document.getElementById("guideBody");
+  if (!toc || !body) return;
+  toc.innerHTML = USER_GUIDE_SECTIONS.map(function(s) {
+    return '<li><a href="#guide-' + guideEsc(s.id) + '" data-guide-jump="guide-' + guideEsc(s.id) + '">' + guideEsc(s.title) + "</a></li>";
+  }).join("");
+  body.innerHTML = USER_GUIDE_SECTIONS.map(function(s) {
+    const parts = (s.blocks || []).map(function(b) {
+      if (b.p) return "<p>" + guideEsc(b.p) + "</p>";
+      if (b.h) return "<h4>" + guideEsc(b.h) + "</h4>";
+      if (b.ul) return "<ul>" + b.ul.map(function(x) { return "<li>" + guideEsc(x) + "</li>"; }).join("") + "</ul>";
+      if (b.ol) return "<ol>" + b.ol.map(function(x) { return "<li>" + guideEsc(x) + "</li>"; }).join("") + "</ol>";
+      if (b.tip) return '<p class="guide-tip"><strong>Tip:</strong> ' + guideEsc(b.tip) + "</p>";
+      return "";
+    }).join("");
+    return '<div class="guide-sec" id="guide-' + guideEsc(s.id) + '"><h3>' + guideEsc(s.title) + "</h3>" + parts + "</div>";
+  }).join("");
+  toc.querySelectorAll("[data-guide-jump]").forEach(function(a) {
+    a.addEventListener("click", function(e) {
+      e.preventDefault();
+      const el = document.getElementById(a.getAttribute("data-guide-jump"));
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+}
+
+
+function setupV280() {
+  document.querySelectorAll("#buyProBtn, #demoUpgradeLink").forEach(function(a) {
+    a.href = PRO_UPGRADE_URL;
+  });
+  document.querySelectorAll(".guideVersionText").forEach(function(el) { el.textContent = APP_VERSION; });
+  renderUserGuide();
+  setupDemoEdition();
+}
+
+function setupDemoEdition() {
+  document.body.classList.add("demo-edition");
+  const banner = document.createElement("div");
+  banner.className = "demo-banner";
+  banner.id = "demoBanner";
+  banner.innerHTML = '<span><strong>DEMO</strong> &middot; Try the quote and inspection. Some features are turned off.</span> <a id="demoUpgradeLink" href="' + guideEsc(PRO_UPGRADE_URL) + '" target="_blank" rel="noopener">Upgrade to Pro</a>';
+  const header = document.querySelector(".app-header");
+  header.parentNode.insertBefore(banner, header);
+  const mark = document.createElement("div");
+  mark.className = "demo-watermark";
+  mark.id = "demoWatermark";
+  mark.setAttribute("aria-hidden", "true");
+  mark.innerHTML = "<span>DEMO</span>";
+  document.body.appendChild(mark);
+  if (document.title.indexOf("Demo") < 0) document.title = document.title.replace("Mobile Detailing Quote Pro", "Mobile Detailing Quote Demo");
+}
+
+document.addEventListener("DOMContentLoaded", boot);
+document.addEventListener("DOMContentLoaded", function() { setupV280(); });
+
+  
+/* PWA install option (this hosted version only) */
+(function() {
+  let deferredPrompt = null;
+  const btn = document.getElementById("installAppBtn");
+  const panel = document.getElementById("installHintPanel");
+  if (!btn) return;
+  const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+  const ua = navigator.userAgent || "";
+  const isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (!standalone && isIOS) btn.hidden = false;
+  window.addEventListener("beforeinstallprompt", function(e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (!standalone) btn.hidden = false;
+  });
+  window.addEventListener("appinstalled", function() { btn.hidden = true; deferredPrompt = null; });
+  btn.addEventListener("click", async function() {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      try { await deferredPrompt.userChoice; } catch (e) {}
+      deferredPrompt = null;
+      btn.hidden = true;
+      return;
+    }
+    const text = document.getElementById("installHintText");
+    if (text) text.textContent = isIOS
+      ? 'On iPhone or iPad: tap the Share button, then tap "Add to Home Screen".'
+      : 'Open your browser menu and choose "Install app" or "Add to Home screen".';
+    if (panel) panel.hidden = false;
+  });
+  const close = document.getElementById("installHintCloseBtn");
+  if (close) close.addEventListener("click", function() { panel.hidden = true; });
+})();
+
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+  window.addEventListener("load", function() {
+    navigator.serviceWorker.register("./sw.js").catch(function() {});
+  });
+}
+
+document.addEventListener("DOMContentLoaded", boot);
+
+  </script>
+</body>
+</html>
