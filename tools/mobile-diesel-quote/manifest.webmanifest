@@ -2,7 +2,7 @@
   "name": "Mobile Diesel Quote Demo",
   "short_name": "Diesel Quote Demo",
   "description": "Demo of the quick on-site estimate app for mobile diesel mechanics. Works offline.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

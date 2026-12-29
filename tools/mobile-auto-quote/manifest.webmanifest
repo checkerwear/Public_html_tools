@@ -2,7 +2,7 @@
   "name": "Mobile Auto Quote Demo",
   "short_name": "Auto Quote Demo",
   "description": "Demo of the quick on-site estimate app for mobile mechanics. Works offline.",
-  "version": "2.11.2",
+  "version": "2.11.3",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

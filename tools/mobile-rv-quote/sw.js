@@ -1,5 +1,5 @@
-/* Mobile RV Quote Demo service worker, version 1.0.0 */
-const SW_VERSION = "1.0.0";
+/* Mobile RV Quote Demo service worker, version 1.0.1 */
+const SW_VERSION = "1.0.1";
 const CACHE_NAME = "mobile-rv-quote-demo-v" + SW_VERSION;
 const APP_FILES = [
   "./",

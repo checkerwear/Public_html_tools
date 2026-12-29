@@ -1,5 +1,5 @@
-/* Mobile Auto Quote Demo service worker, version 2.11.2 */
-const SW_VERSION = "2.11.2";
+/* Mobile Auto Quote Demo service worker, version 2.11.3 */
+const SW_VERSION = "2.11.3";
 const CACHE_NAME = "mobile-auto-quote-demo-v" + SW_VERSION;
 const APP_FILES = [
   "./",
