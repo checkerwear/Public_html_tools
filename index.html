@@ -85,6 +85,14 @@
       color: var(--text-muted);
     }
     .section { font-size: 1rem; color: var(--text-muted); margin-top: 14px; text-transform: uppercase; letter-spacing: .04em; }
+    .intro { margin-top: 12px; font-size: 0.92rem; line-height: 1.45; }
+    .tool { display: flex; gap: 14px; align-items: center; background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .tool img { border-radius: 10px; display: block; }
+    .tool-body { flex: 1; }
+    .tool .link-title { display: block; text-decoration: none; }
+    .links { margin-top: 6px; font-size: 0.85rem; color: var(--text-muted); }
+    .links a { color: var(--accent); text-decoration: none; }
+    .links a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -93,6 +101,7 @@
     <header>
       <h1>MMZ Solutions</h1>
       <p>Select a utility Demo</p>
+      <p class="intro">Simple, offline quoting tools for mobile service businesses. Set your own rates once, then build a clear, professional estimate on-site in about a minute. Each free demo works in your browser with sample prices. Buy Pro on Gumroad for the full version.</p>
     </header>
 
     <main class="link-list">
@@ -104,27 +113,47 @@
   <div class="link-title">sw2 Tool Hub</div>
   <div class="link-desc">Pricing, multipliers, reminders, and CSV/PDF reports</div>
 </a> -->   
-            <a href="tools/mobile-auto-quote/index.html" class="link-card">
-  <div class="link-title">Mobile Auto Quote Demo</div>
-  <div class="link-desc">On-site estimates for mobile auto mechanics</div>
-</a>
-            <a href="tools/mobile-diesel-quote/index.html" class="link-card">
-  <div class="link-title">Mobile Diesel Quote Demo</div>
-  <div class="link-desc">On-site estimates for mobile diesel mechanics</div>
-</a>
-            <a href="tools/mobile-rv-quote/index.html" class="link-card">
-  <div class="link-title">Mobile RV Quote Demo</div>
-  <div class="link-desc">On-site estimates for mobile RV repair</div>
-</a>
-            <a href="tools/mobile-detailing-quote/index.html" class="link-card">
-  <div class="link-title">Mobile Detailing Quote Demo</div>
-  <div class="link-desc">On-site estimates for mobile auto detailing</div>
-</a>
+      <div class="tool">
+        <a href="tools/mobile-auto-quote/index.html"><img src="tools/mobile-auto-quote/icon-192.png" alt="" width="48" height="48"></a>
+        <div class="tool-body">
+          <a href="tools/mobile-auto-quote/index.html" class="link-title">Mobile Auto Quote</a>
+          <div class="link-desc">On-site estimates for mobile auto mechanics</div>
+          <div class="links"><a href="tools/mobile-auto-quote/index.html">Try Demo</a> · <a href="https://checkerwear.gumroad.com/l/ymjjok">Get Pro on Gumroad</a></div>
+        </div>
+      </div>
+      <div class="tool">
+        <a href="tools/mobile-diesel-quote/index.html"><img src="tools/mobile-diesel-quote/icon-192.png" alt="" width="48" height="48"></a>
+        <div class="tool-body">
+          <a href="tools/mobile-diesel-quote/index.html" class="link-title">Mobile Diesel Quote</a>
+          <div class="link-desc">On-site estimates for mobile diesel mechanics</div>
+          <div class="links"><a href="tools/mobile-diesel-quote/index.html">Try Demo</a> · <a href="https://checkerwear.gumroad.com/l/zmawzi">Get Pro on Gumroad</a></div>
+        </div>
+      </div>
+      <div class="tool">
+        <a href="tools/mobile-rv-quote/index.html"><img src="tools/mobile-rv-quote/icon-192.png" alt="" width="48" height="48"></a>
+        <div class="tool-body">
+          <a href="tools/mobile-rv-quote/index.html" class="link-title">Mobile RV Quote</a>
+          <div class="link-desc">On-site estimates for mobile RV repair</div>
+          <div class="links"><a href="tools/mobile-rv-quote/index.html">Try Demo</a> · <a href="https://checkerwear.gumroad.com/l/vqlix">Get Pro on Gumroad</a></div>
+        </div>
+      </div>
+      <div class="tool">
+        <a href="tools/mobile-detailing-quote/index.html"><img src="tools/mobile-detailing-quote/icon-192.png" alt="" width="48" height="48"></a>
+        <div class="tool-body">
+          <a href="tools/mobile-detailing-quote/index.html" class="link-title">Mobile Detailing Quote</a>
+          <div class="link-desc">On-site estimates for mobile auto detailing</div>
+          <div class="links"><a href="tools/mobile-detailing-quote/index.html">Try Demo</a> · <a href="https://checkerwear.gumroad.com/l/ssdbra">Get Pro on Gumroad</a></div>
+        </div>
+      </div>
       <h2 class="section">Pro+ Missed-Call Assistant</h2>
-      <a href="tools/mobile-quote-pro-plus/index.html" class="link-card">
-  <div class="link-title">Mobile Quote Pro+ Simulator</div>
-  <div class="link-desc">Try the AI call answering and owner-approved text quotes. Simulation only, no real calls or texts.</div>
-</a>
+      <div class="tool">
+        <a href="tools/mobile-quote-pro-plus/index.html"><img src="tools/mobile-quote-pro-plus/icon-192.png" alt="" width="48" height="48"></a>
+        <div class="tool-body">
+          <a href="tools/mobile-quote-pro-plus/index.html" class="link-title">Mobile Quote Pro+</a>
+          <div class="link-desc">AI answers missed calls, and you approve every quote by text. Simulation only, no real calls or texts.</div>
+          <div class="links"><a href="tools/mobile-quote-pro-plus/index.html">Try Simulator</a> · <a href="https://checkerwear.gumroad.com/l/emmrmd">Join Pro+ on Gumroad</a></div>
+        </div>
+      </div>
     </main>
   </div>
 
